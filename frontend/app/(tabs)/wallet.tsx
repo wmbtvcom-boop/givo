@@ -20,6 +20,10 @@ export default function Wallet() {
   const [showInfo, setShowInfo] = useState(false);
   const [searchUser, setSearchUser] = useState('');
   const [sendAmount, setSendAmount] = useState('');
+  const [donations] = useState([
+    { username: 'testuser', amount: 50, date: '2026-02-03' },
+    { username: 'john_doe', amount: 25, date: '2026-02-02' },
+  ]);
 
   // KYC Form
   const [kycData, setKycData] = useState({
