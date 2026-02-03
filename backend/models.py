@@ -102,3 +102,33 @@ class Story(BaseModel):
         populate_by_name = True
         arbitrary_types_allowed = True
         json_encoders = {ObjectId: str}
+
+
+class WalletTransaction(BaseModel):
+    id: Optional[PyObjectId] = Field(alias="_id", default=None)
+    user_id: str
+    type: str  # 'ad_revenue', 'donation_received', 'donation_sent', 'transfer_in', 'transfer_out'
+    amount: float
+    from_user: Optional[str] = None
+    to_user: Optional[str] = None
+    description: str
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+    class Config:
+        populate_by_name = True
+        arbitrary_types_allowed = True
+        json_encoders = {ObjectId: str}
+
+class ChatMessage(BaseModel):
+    id: Optional[PyObjectId] = Field(alias="_id", default=None)
+    from_user: str
+    to_user: str
+    message: str
+    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    read: bool = False
+
+    class Config:
+        populate_by_name = True
+        arbitrary_types_allowed = True
+        json_encoders = {ObjectId: str}
+

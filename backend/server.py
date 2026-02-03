@@ -278,6 +278,116 @@ async def comment_story(
     
     comment = {
         "user_id": str(current_user.id),
+
+
+# ============================================
+# WALLET ENDPOINTS
+# ============================================
+
+@api_router.get("/wallet/balance")
+async def get_balance(authorization: str = Header(None)):
+    """Get user wallet balance"""
+    current_user = await get_current_user(authorization, db)
+    
+    # Calculate balance from transactions
+    transactions = await db.wallet_transactions.find({"user_id": str(current_user.id)}).to_list(1000)
+    
+    balance = 0
+    ad_revenue = 0
+    donations = 0
+    
+    for tx in transactions:
+        if tx['type'] in ['ad_revenue', 'donation_received', 'transfer_in']:
+            balance += tx['amount']
+            if tx['type'] == 'ad_revenue':
+                ad_revenue += tx['amount']
+            elif tx['type'] == 'donation_received':
+                donations += tx['amount']
+        elif tx['type'] in ['donation_sent', 'transfer_out']:
+            balance -= tx['amount']
+    
+    return {
+        "balance": balance,
+        "ad_revenue": ad_revenue,
+        "donations": donations,
+        "transactions": transactions
+    }
+
+@api_router.post("/wallet/ad-session")
+async def complete_ad_session(authorization: str = Header(None)):
+    """Complete 1-hour ad session and credit earnings"""
+    current_user = await get_current_user(authorization, db)
+    
+    # $10 total, 50% to user, 50% to admin
+    user_earnings = 5.0
+    
+    transaction = {
+        "user_id": str(current_user.id),
+        "type": "ad_revenue",
+        "amount": user_earnings,
+        "description": "1-hour ad session completed",
+        "created_at": datetime.utcnow()
+    }
+    
+    await db.wallet_transactions.insert_one(transaction)
+    
+    return {"message": "Ad session complete", "earned": user_earnings}
+
+# ============================================
+# CHAT ENDPOINTS  
+# ============================================
+
+@api_router.get("/chat/conversations")
+async def get_conversations(authorization: str = Header(None)):
+    """Get user's chat conversations"""
+    current_user = await get_current_user(authorization, db)
+    user_id = str(current_user.id)
+    
+    # Get unique conversation partners
+    messages = await db.chat_messages.find({
+        "$or": [{"from_user": user_id}, {"to_user": user_id}]
+    }).sort("timestamp", -1).to_list(1000)
+    
+    conversations = {}
+    for msg in messages:
+        other_user = msg['to_user'] if msg['from_user'] == user_id else msg['from_user']
+        if other_user not in conversations:
+            conversations[other_user] = msg
+    
+    return list(conversations.values())
+
+@api_router.get("/chat/messages/{other_user_id}")
+async def get_messages(other_user_id: str, authorization: str = Header(None)):
+    """Get messages with specific user"""
+    current_user = await get_current_user(authorization, db)
+    user_id = str(current_user.id)
+    
+    messages = await db.chat_messages.find({
+        "$or": [
+            {"from_user": user_id, "to_user": other_user_id},
+            {"from_user": other_user_id, "to_user": user_id}
+        ]
+    }).sort("timestamp", 1).to_list(1000)
+    
+    return messages
+
+@api_router.post("/chat/send")
+async def send_message(message_data: dict, authorization: str = Header(None)):
+    """Send a chat message"""
+    current_user = await get_current_user(authorization, db)
+    
+    message = {
+        "from_user": str(current_user.id),
+        "to_user": message_data.get("to_user"),
+        "message": message_data.get("message"),
+        "timestamp": datetime.utcnow(),
+        "read": False
+    }
+    
+    await db.chat_messages.insert_one(message)
+    
+    return {"message": "Message sent"}
+
         "username": current_user.username,
         "text": comment_text.get("text", ""),
         "created_at": datetime.utcnow()
