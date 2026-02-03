@@ -278,7 +278,40 @@ async def comment_story(
     
     comment = {
         "user_id": str(current_user.id),
+        "username": current_user.username,
+        "text": comment_text.get("text", ""),
+        "created_at": datetime.utcnow()
+    }
+    
+    await db.stories.update_one(
+        {"_id": ObjectId(story_id)},
+        {"$push": {"comments": comment}}
+    )
+    
+    return {"message": "Comment added"}
 
+@api_router.post("/stories/{story_id}/donate")
+async def donate_to_story(
+    story_id: str,
+    donation: dict,
+    authorization: str = Header(None)
+):
+    """Donate to story campaign"""
+    current_user = await get_current_user(authorization, db)
+    
+    donation_record = {
+        "user_id": str(current_user.id),
+        "username": current_user.username,
+        "amount": donation.get("amount", 0),
+        "created_at": datetime.utcnow()
+    }
+    
+    await db.stories.update_one(
+        {"_id": ObjectId(story_id)},
+        {"$push": {"donations": donation_record}}
+    )
+    
+    return {"message": "Donation successful"}
 
 # ============================================
 # WALLET ENDPOINTS
