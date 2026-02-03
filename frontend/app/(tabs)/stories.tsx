@@ -3,9 +3,17 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-nati
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
+import { useRouter } from 'expo-router';
 
 export default function Stories() {
   const { user } = useAuth();
+  const router = useRouter();
+
+  const handleNotificationPress = () => {
+    if (!user) {
+      router.push('/(auth)/login');
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -17,7 +25,7 @@ export default function Stories() {
         style={styles.header}
       >
         <Text style={styles.headerTitle}>Hikayeler</Text>
-        <TouchableOpacity style={styles.notificationButton}>
+        <TouchableOpacity style={styles.notificationButton} onPress={handleNotificationPress}>
           <Ionicons name="notifications-outline" size={24} color="#FFF" />
         </TouchableOpacity>
       </LinearGradient>
@@ -25,8 +33,14 @@ export default function Stories() {
       <ScrollView style={styles.content}>
         {/* Welcome Message */}
         <View style={styles.welcomeCard}>
-          <Text style={styles.welcomeText}>Hoş geldin, {user?.username || 'User'}!</Text>
-          <Text style={styles.welcomeSubtext}>Hikayeler yakında burada görünecek</Text>
+          <Text style={styles.welcomeText}>
+            Hoş geldin{user ? `, ${user.username}` : ''}!
+          </Text>
+          <Text style={styles.welcomeSubtext}>
+            {user 
+              ? 'Hikayeler yakında burada görünecek' 
+              : 'Diğer sekmeleri kullanmak için giriş yapın'}
+          </Text>
         </View>
 
         {/* Placeholder */}
