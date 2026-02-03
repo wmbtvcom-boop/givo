@@ -196,11 +196,6 @@ export default function Wallet() {
               <TextInput style={styles.input} placeholder="First Name" value={kycData.firstName} onChangeText={t => setKycData({...kycData, firstName: t})} />
               <TextInput style={styles.input} placeholder="Last Name" value={kycData.lastName} onChangeText={t => setKycData({...kycData, lastName: t})} />
               <TextInput style={styles.input} placeholder="Address" value={kycData.address} onChangeText={t => setKycData({...kycData, address: t})} multiline />
-  fanAnimation: { position: 'absolute' },
-  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#333', marginBottom: 12 },
-  infoRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, gap: 10, borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
-  infoLabel: { flex: 1, fontSize: 14, color: '#333' },
-  infoAmount: { fontSize: 15, fontWeight: 'bold', color: '#00C853' },
 
               <TouchableOpacity style={styles.uploadBtn} onPress={pickPassport}>
                 <Ionicons name="cloud-upload" size={24} color="#667eea" />
