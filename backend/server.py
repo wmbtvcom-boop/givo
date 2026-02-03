@@ -289,9 +289,11 @@ async def comment_story(
 async def donate_to_story(
     story_id: str,
     donation: dict,
-    current_user: User = Depends(lambda token: get_current_user(token, db))
+    authorization: str = Header(None)
 ):
     """Donate to story campaign"""
+    current_user = await get_current_user(authorization, db)
+    
     donation_record = {
         "user_id": str(current_user.id),
         "username": current_user.username,
