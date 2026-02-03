@@ -44,8 +44,7 @@ logger = logging.getLogger(__name__)
 # ============================================
 
 # Dependency to get current user with db injected
-async def get_current_user_dependency(token: str = Depends(lambda: __import__('auth').oauth2_scheme)):
-    from auth import get_current_user
+async def get_current_user_dependency(token: str = Depends(oauth2_scheme)):
     return await get_current_user(token, db)
 
 @api_router.post("/auth/register", response_model=Token)
