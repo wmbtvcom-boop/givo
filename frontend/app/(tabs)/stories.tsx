@@ -369,4 +369,8 @@ const styles = StyleSheet.create({
   searchThumb: { width: 60, height: 60, borderRadius: 8, backgroundColor: '#F0F0F0' },
   searchUser: { fontSize: 16, fontWeight: '600', color: '#333' },
   searchComment: { fontSize: 13, color: '#666', marginTop: 4 },
+  
+  videoContainer: { width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' },
+  likeHeartsContainer: { position: 'absolute', bottom: 0, left: 0, right: 0, height: '100%', pointerEvents: 'none' },
+  likeHeart: { position: 'absolute', bottom: 0 },
 });
