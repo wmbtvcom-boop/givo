@@ -12,7 +12,8 @@
       "supportsTablet": true,
       "infoPlist": {
         "NSCameraUsageDescription": "Fotoğraf ve video çekmek için kamera erişimi gerekiyor",
-        "NSMicrophoneUsageDescription": "Video kaydı için mikrofon erişimi gerekiyor"
+        "NSMicrophoneUsageDescription": "Video kaydı için mikrofon erişimi gerekiyor",
+        "NSPhotoLibraryUsageDescription": "Fotoğraf ve videoları görmek için galeri erişimi gerekiyor"
       }
     },
     "android": {
@@ -21,7 +22,7 @@
         "backgroundColor": "#000"
       },
       "edgeToEdgeEnabled": true,
-      "permissions": ["CAMERA", "RECORD_AUDIO"]
+      "permissions": ["CAMERA", "RECORD_AUDIO", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"]
     },
     "web": {
       "bundler": "metro",
