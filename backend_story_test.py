@@ -192,7 +192,7 @@ def test_create_story_1year():
     
     try:
         story_data = {
-            "media_uri": "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c",
+            "media_uri": ["https://images.unsplash.com/photo-1488521787991-ed7bbaae773c"],
             "media_type": "photo",
             "privacy": "public",
             "duration": "1year",
