@@ -101,7 +101,7 @@ def test_create_story_photo():
 
 def test_create_story_video():
     """Test creating a video story"""
-    print_test_header("Create Video Story (1week, friends)")
+    print_test_header("Create Video Story (1week, private)")
     
     if not auth_token:
         print_result(False, "No auth token available")
@@ -109,9 +109,9 @@ def test_create_story_video():
     
     try:
         story_data = {
-            "media_uri": "https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4",
+            "media_uri": ["https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4"],
             "media_type": "video",
-            "privacy": "friends",
+            "privacy": "private",
             "duration": "1week",
             "budget": 500.0,
             "comment": "Fundraising video for community project"
@@ -130,7 +130,7 @@ def test_create_story_video():
             created_story_ids.append(story_id)
             
             assert data.get("media_type") == "video", "Media type mismatch"
-            assert data.get("privacy") == "friends", "Privacy mismatch"
+            assert data.get("privacy") == "private", "Privacy mismatch"
             assert data.get("duration") == "1week", "Duration mismatch"
             
             print_result(True, f"Video story created successfully. ID: {story_id}")
