@@ -209,6 +209,11 @@ export default function Camera() {
         flash={flash}
         zoom={zoom}
       >
+        {/* Close Button */}
+        <TouchableOpacity style={styles.closeButton} onPress={() => router.push('/(tabs)/stories')}>
+          <Ionicons name="close" size={32} color="#FFF" />
+        </TouchableOpacity>
+
         {/* Right Side Controls */}
         <View style={styles.rightControls}>
           <TouchableOpacity style={styles.rightButton} onPress={toggleCameraFacing}>
@@ -486,6 +491,9 @@ const styles = StyleSheet.create({
   permissionText: { fontSize: 18, color: '#FFF', marginTop: 20, marginBottom: 20 },
   permissionButton: { backgroundColor: '#00FF88', paddingHorizontal: 30, paddingVertical: 12, borderRadius: 25 },
   permissionButtonText: { color: '#000', fontSize: 16, fontWeight: '600' },
+  
+  // Close Button
+  closeButton: { position: 'absolute', top: 50, left: 20, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0, 0, 0, 0.6)', justifyContent: 'center', alignItems: 'center', zIndex: 100 },
   
   // Right Controls
   rightControls: { position: 'absolute', right: 15, top: 100, gap: 25 },
