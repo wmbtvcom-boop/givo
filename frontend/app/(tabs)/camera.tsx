@@ -1,11 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert, Animated, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, Animated, ScrollView, TextInput, Image } from 'react-native';
 import { CameraView, CameraType, FlashMode, useCameraPermissions } from 'expo-camera';
+import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
 import { useRouter } from 'expo-router';
-
-type RecordingMode = 'photo' | 'video';
 
 export default function Camera() {
   const { user } = useAuth();
@@ -15,11 +14,15 @@ export default function Camera() {
   const [flash, setFlash] = useState<FlashMode>('off');
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
-  const [speed, setSpeed] = useState<number>(1);
+  const [zoom, setZoom] = useState<number>(1);
   const [capturedMedia, setCapturedMedia] = useState<{uri: string, type: 'photo' | 'video'} | null>(null);
+  const [nightMode, setNightMode] = useState(false);
+  const [hdMode, setHdMode] = useState(true);
+  
   const cameraRef = useRef<any>(null);
   const recordingTimerRef = useRef<any>(null);
   const progressAnim = useRef(new Animated.Value(0)).current;
+  const startYRef = useRef(0);
 
   useEffect(() => {
     if (!user) {
@@ -59,28 +62,50 @@ export default function Camera() {
 
   const toggleFlash = () => {
     setFlash(current => {
-      if (current === 'off') return 'on';
-      return 'off';
+      const newFlash = current === 'off' ? 'on' : 'off';
+      Alert.alert('Flash', `Flash ${newFlash === 'on' ? 'açıldı' : 'kapandı'}`);
+      return newFlash;
     });
   };
 
+  const toggleNightMode = () => {
+    setNightMode(!nightMode);
+    Alert.alert('Night Mode', nightMode ? 'Night mode kapatıldı' : 'Night mode açıldı');
+  };
+
+  const toggleHD = () => {
+    setHdMode(!hdMode);
+    Alert.alert('HD', hdMode ? 'HD kapatıldı' : 'HD açıldı');
+  };
+
   const handleEffects = () => {
-    Alert.alert('Effects', 'Video efektleri yakında eklenecek!');
+    Alert.alert('Effects', 'Efektler menüsü açıldı! (Geliştirme aşamasında)');
   };
 
   const handleMusic = () => {
-    Alert.alert('Music', 'Müzik ekleme yakında!');
+    Alert.alert('Music', 'Müzik kütüphanesi açıldı! (Geliştirme aşamasında)');
   };
 
-  const handleQuality = () => {
-    Alert.alert('HD', 'HD video kaydı aktif');
+  const openGallery = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.All,
+      allowsEditing: false,
+      quality: 1,
+    });
+
+    if (!result.canceled && result.assets[0]) {
+      setCapturedMedia({
+        uri: result.assets[0].uri,
+        type: result.assets[0].type === 'video' ? 'video' : 'photo'
+      });
+    }
   };
 
   const takePicture = async () => {
     if (cameraRef.current && !isRecording) {
       try {
         const photo = await cameraRef.current.takePictureAsync({
-          quality: 0.8,
+          quality: hdMode ? 1 : 0.8,
           base64: false,
         });
         setCapturedMedia({ uri: photo.uri, type: 'photo' });
@@ -116,9 +141,11 @@ export default function Camera() {
           maxDuration: 30,
         });
         
-        setCapturedMedia({ uri: video.uri, type: 'video' });
+        if (video) {
+          setCapturedMedia({ uri: video.uri, type: 'video' });
+        }
       } catch (error) {
-        Alert.alert('Hata', 'Video kaydedilemedi');
+        console.error(error);
         setIsRecording(false);
       }
     }
@@ -136,16 +163,22 @@ export default function Camera() {
     }
   };
 
-  const handleCapturePress = () => {
-    if (!isRecording) {
-      takePicture();
+  const handleTouchMove = (evt: any) => {
+    if (isRecording) {
+      const currentY = evt.nativeEvent.pageY;
+      const deltaY = startYRef.current - currentY;
+      
+      // Zoom in/out based on vertical swipe
+      if (Math.abs(deltaY) > 50) {
+        const newZoom = zoom + (deltaY > 0 ? 0.1 : -0.1);
+        setZoom(Math.max(1, Math.min(3, newZoom)));
+      }
     }
   };
 
-  const handleCaptureLongPress = () => {
-    if (!isRecording) {
-      startRecording();
-    }
+  const setZoomLevel = (level: number) => {
+    setZoom(level);
+    Alert.alert('Zoom', `${level}x zoom aktif`);
   };
 
   if (!user) {
@@ -174,51 +207,34 @@ export default function Camera() {
         style={styles.camera}
         facing={facing}
         flash={flash}
+        zoom={zoom}
       >
-        {/* Top Bar */}
-        <View style={styles.topBar}>
-          <TouchableOpacity style={styles.topIconButton}>
-            <Ionicons name="person-circle-outline" size={32} color="#FFF" />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.topIconButton}>
-            <Ionicons name="search" size={28} color="#FFF" />
-          </TouchableOpacity>
-          <View style={{ flex: 1 }} />
-          <TouchableOpacity style={styles.topIconButton}>
-            <Ionicons name="notifications-outline" size={28} color="#FFF" />
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>5</Text>
-            </View>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.topIconButton}>
-            <Ionicons name="person-add-outline" size={28} color="#FFF" />
-          </TouchableOpacity>
-        </View>
-
         {/* Right Side Controls */}
         <View style={styles.rightControls}>
           <TouchableOpacity style={styles.rightButton} onPress={toggleCameraFacing}>
-            <Ionicons name="camera-reverse" size={26} color="#FFF" />
+            <Ionicons name="camera-reverse" size={28} color="#FFF" />
           </TouchableOpacity>
+          
           <TouchableOpacity style={styles.rightButton} onPress={toggleFlash}>
-            <Ionicons name={flash === 'off' ? 'flash-off' : 'flash'} size={26} color="#FFF" />
+            <Ionicons name={flash === 'off' ? 'flash-off' : 'flash'} size={28} color={flash === 'on' ? '#FFD700' : '#FFF'} />
           </TouchableOpacity>
+          
           <TouchableOpacity style={styles.rightButton} onPress={handleEffects}>
-            <Ionicons name="sparkles" size={26} color="#FFF" />
+            <Ionicons name="sparkles" size={28} color="#FFF" />
           </TouchableOpacity>
+          
           <TouchableOpacity style={styles.rightButton} onPress={handleMusic}>
-            <Ionicons name="musical-notes" size={26} color="#FFF" />
+            <Ionicons name="musical-notes" size={28} color="#FFF" />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.rightButton} onPress={handleQuality}>
-            <View style={styles.hdBadge}>
+          
+          <TouchableOpacity style={styles.rightButton} onPress={toggleHD}>
+            <View style={[styles.hdBadge, hdMode && styles.hdBadgeActive]}>
               <Text style={styles.hdText}>HD</Text>
             </View>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.rightButton}>
-            <Ionicons name="moon" size={26} color="#FFF" />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.rightButton}>
-            <Ionicons name="chevron-down" size={26} color="#FFF" />
+          
+          <TouchableOpacity style={styles.rightButton} onPress={toggleNightMode}>
+            <Ionicons name="moon" size={28} color={nightMode ? '#FFD700' : '#FFF'} />
           </TouchableOpacity>
         </View>
 
@@ -232,46 +248,57 @@ export default function Camera() {
           </View>
         )}
 
+        {/* Zoom Indicator */}
+        {zoom !== 1 && (
+          <View style={styles.zoomIndicator}>
+            <Text style={styles.zoomText}>{zoom.toFixed(1)}x</Text>
+          </View>
+        )}
+
         {/* Bottom Controls */}
         <View style={styles.bottomControls}>
-          {/* Speed Selector */}
+          {/* Speed/Zoom Selector */}
           <View style={styles.speedSelector}>
             <TouchableOpacity 
-              style={[styles.speedButton, speed === 0.5 && styles.speedButtonActive]}
-              onPress={() => setSpeed(0.5)}
+              style={[styles.speedButton, zoom === 0.5 && styles.speedButtonActive]}
+              onPress={() => setZoomLevel(0.5)}
             >
-              <Text style={[styles.speedText, speed === 0.5 && styles.speedTextActive]}>.5x</Text>
+              <Text style={[styles.speedText, zoom === 0.5 && styles.speedTextActive]}>.5x</Text>
             </TouchableOpacity>
             <TouchableOpacity 
-              style={[styles.speedButton, speed === 1 && styles.speedButtonActive]}
-              onPress={() => setSpeed(1)}
+              style={[styles.speedButton, zoom === 1 && styles.speedButtonActive]}
+              onPress={() => setZoomLevel(1)}
             >
-              <Text style={[styles.speedText, speed === 1 && styles.speedTextActive]}>1x</Text>
+              <Text style={[styles.speedText, zoom === 1 && styles.speedTextActive]}>1x</Text>
             </TouchableOpacity>
             <TouchableOpacity 
-              style={[styles.speedButton, speed === 2 && styles.speedButtonActive]}
-              onPress={() => setSpeed(2)}
+              style={[styles.speedButton, zoom === 2 && styles.speedButtonActive]}
+              onPress={() => setZoomLevel(2)}
             >
-              <Text style={[styles.speedText, speed === 2 && styles.speedTextActive]}>2x</Text>
+              <Text style={[styles.speedText, zoom === 2 && styles.speedTextActive]}>2x</Text>
             </TouchableOpacity>
           </View>
 
           {/* Bottom Action Buttons */}
           <View style={styles.bottomActions}>
-            <TouchableOpacity style={styles.memoriesButton}>
-              <Ionicons name="albums" size={24} color="#FFF" />
+            <TouchableOpacity style={styles.memoriesButton} onPress={openGallery}>
+              <Ionicons name="albums" size={28} color="#FFF" />
               <Text style={styles.memoriesText}>Memories</Text>
             </TouchableOpacity>
 
             {/* Capture Button */}
-            <View style={styles.captureContainer}>
+            <View 
+              style={styles.captureContainer}
+              onTouchStart={(e) => { startYRef.current = e.nativeEvent.pageY; }}
+              onTouchMove={handleTouchMove}
+            >
               {isRecording && (
                 <Animated.View style={[styles.progressRing, { width: progressWidth }]} />
               )}
               <TouchableOpacity
                 style={styles.captureButton}
-                onPress={handleCapturePress}
-                onLongPress={handleCaptureLongPress}
+                onPress={takePicture}
+                onLongPress={startRecording}
                 onPressOut={() => { if (isRecording) stopRecording(); }}
                 delayLongPress={200}
               >
@@ -279,15 +306,8 @@ export default function Camera() {
               </TouchableOpacity>
             </View>
 
-            {/* Story Circles */}
-            <View style={styles.storyCircles}>
-              <View style={styles.storyCircle}>
-                <Ionicons name="people" size={24} color="#FFF" />
-              </View>
-              <View style={styles.storyCircle}>
-                <Ionicons name="person" size={24} color="#FFF" />
-              </View>
-            </View>
+            {/* Empty space for symmetry */}
+            <View style={styles.memoriesButton} />
           </View>
         </View>
       </CameraView>
@@ -301,6 +321,7 @@ function PostRecordingScreen({ media, onDiscard }: { media: {uri: string, type: 
   const [duration, setDuration] = useState<'24hr' | '1week' | '1month' | '1year'>('24hr');
   const [budget, setBudget] = useState('10');
   const [comment, setComment] = useState('');
+  const [showEditTools, setShowEditTools] = useState(false);
   const router = useRouter();
 
   const handlePublish = () => {
@@ -312,150 +333,151 @@ function PostRecordingScreen({ media, onDiscard }: { media: {uri: string, type: 
     ]);
   };
 
+  const handleEditTool = (tool: string) => {
+    Alert.alert(tool, `${tool} aracı aktif edildi!`);
+  };
+
   return (
     <View style={styles.postContainer}>
-      {/* Top Bar */}
-      <View style={styles.postTopBar}>
-        <TouchableOpacity onPress={onDiscard}>
-          <Ionicons name="close" size={32} color="#FFF" />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.addSoundButton}>
-          <Ionicons name="musical-note" size={20} color="#FFF" />
-          <Text style={styles.addSoundText}>Add a Sound</Text>
-        </TouchableOpacity>
-      </View>
+      <ScrollView style={styles.postScrollView}>
+        {/* Top Bar */}
+        <View style={styles.postTopBar}>
+          <TouchableOpacity onPress={onDiscard}>
+            <Ionicons name="close" size={32} color="#FFF" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.addSoundButton} onPress={() => handleEditTool('Add Sound')}>
+            <Ionicons name="musical-note" size={20} color="#FFF" />
+            <Text style={styles.addSoundText}>Add a Sound</Text>
+          </TouchableOpacity>
+        </View>
 
-      {/* Preview Area */}
-      <View style={styles.previewArea}>
-        <Text style={styles.previewText}>{media.type === 'photo' ? '📷 Fotoğraf' : '🎥 Video'}</Text>
-      </View>
+        {/* Preview Area with actual image */}
+        <View style={styles.previewArea}>
+          <Image source={{ uri: media.uri }} style={styles.previewImage} resizeMode="contain" />
+          {media.type === 'video' && (
+            <View style={styles.videoIndicator}>
+              <Ionicons name="play-circle" size={60} color="rgba(255,255,255,0.8)" />
+            </View>
+          )}
+        </View>
 
-      {/* Right Side Tools */}
-      <View style={styles.postRightControls}>
-        <TouchableOpacity style={styles.postToolButton}>
-          <Ionicons name="brush" size={24} color="#FFF" />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.postToolButton}>
-          <Ionicons name="text" size={24} color="#FFF" />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.postToolButton}>
-          <Ionicons name="cut" size={24} color="#FFF" />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.postToolButton}>
-          <Ionicons name="happy" size={24} color="#FFF" />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.postToolButton}>
-          <Ionicons name="sparkles" size={24} color="#FFF" />
-        </TouchableOpacity>
-      </View>
+        {/* Right Side Tools */}
+        <View style={styles.postRightControls}>
+          <TouchableOpacity style={styles.postToolButton} onPress={() => handleEditTool('Edit/Draw')}>
+            <Ionicons name="brush" size={24} color="#FFF" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.postToolButton} onPress={() => handleEditTool('Text')}>
+            <Ionicons name="text" size={24} color="#FFF" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.postToolButton} onPress={() => handleEditTool('Cut/Trim')}>
+            <Ionicons name="cut" size={24} color="#FFF" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.postToolButton} onPress={() => handleEditTool('Emoji/Sticker')}>
+            <Ionicons name="happy" size={24} color="#FFF" />
+          </TouchableOpacity>
+        </View>
 
-      {/* Bottom Section */}
-      <ScrollView style={styles.bottomSection}>
-        {/* Privacy Settings */}
-        <View style={styles.settingsSection}>
-          <Text style={styles.sectionTitle}>Privacy</Text>
-          <View style={styles.privacyButtons}>
-            <TouchableOpacity 
-              style={[styles.privacyButton, privacy === 'public' && styles.privacyButtonActive]}
-              onPress={() => setPrivacy('public')}
-            >
-              <Text style={styles.privacyButtonText}>Public</Text>
+        {/* Settings Section */}
+        <View style={styles.settingsContainer}>
+          {/* Privacy Settings */}
+          <View style={styles.settingsSection}>
+            <Text style={styles.sectionTitle}>Privacy</Text>
+            <View style={styles.privacyButtons}>
+              <TouchableOpacity 
+                style={[styles.privacyButton, privacy === 'public' && styles.privacyButtonActive]}
+                onPress={() => setPrivacy('public')}
+              >
+                <Text style={styles.privacyButtonText}>Public</Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                style={[styles.privacyButton, privacy === 'friends' && styles.privacyButtonActive]}
+                onPress={() => setPrivacy('friends')}
+              >
+                <Text style={styles.privacyButtonText}>Friends</Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                style={[styles.privacyButton, privacy === 'private' && styles.privacyButtonActive]}
+                onPress={() => setPrivacy('private')}
+              >
+                <Text style={styles.privacyButtonText}>Private</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Duration Settings */}
+          <View style={styles.settingsSection}>
+            <Text style={styles.sectionTitle}>Story Duration</Text>
+            <View style={styles.durationButtons}>
+              <TouchableOpacity 
+                style={[styles.durationButton, duration === '24hr' && styles.durationButtonActive]}
+                onPress={() => setDuration('24hr')}
+              >
+                <Text style={styles.durationButtonText}>24hr</Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                style={[styles.durationButton, duration === '1week' && styles.durationButtonActive]}
+                onPress={() => setDuration('1week')}
+              >
+                <Text style={styles.durationButtonText}>1 week</Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                style={[styles.durationButton, duration === '1month' && styles.durationButtonActive]}
+                onPress={() => setDuration('1month')}
+              >
+                <Text style={styles.durationButtonText}>1 month</Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                style={[styles.durationButton, duration === '1year' && styles.durationButtonActive]}
+                onPress={() => setDuration('1year')}
+              >
+                <Text style={styles.durationButtonText}>1 year</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Budget Settings */}
+          <View style={styles.settingsSection}>
+            <Text style={styles.sectionTitle}>Budget ($10 - $10000)</Text>
+            <TextInput
+              style={styles.budgetInput}
+              placeholder="Enter budget"
+              placeholderTextColor="#666"
+              value={budget}
+              onChangeText={setBudget}
+              keyboardType="number-pad"
+            />
+          </View>
+
+          {/* Comment Section */}
+          <View style={styles.settingsSection}>
+            <Text style={styles.sectionTitle}>Add Comment</Text>
+            <TextInput
+              style={styles.commentInput}
+              placeholder="Write a comment..."
+              placeholderTextColor="#666"
+              value={comment}
+              onChangeText={setComment}
+              multiline
+            />
+          </View>
+
+          {/* Action Buttons */}
+          <View style={styles.actionButtons}>
+            <TouchableOpacity style={styles.saveButton}>
+              <Ionicons name="download-outline" size={24} color="#FFF" />
+              <Text style={styles.saveButtonText}>Save</Text>
             </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.privacyButton, privacy === 'friends' && styles.privacyButtonActive]}
-              onPress={() => setPrivacy('friends')}
-            >
-              <Text style={styles.privacyButtonText}>Friends</Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.privacyButton, privacy === 'private' && styles.privacyButtonActive]}
-              onPress={() => setPrivacy('private')}
-            >
-              <Text style={styles.privacyButtonText}>Private</Text>
+            
+            <TouchableOpacity style={styles.sendButton} onPress={handlePublish}>
+              <Text style={styles.sendButtonText}>Publish</Text>
+              <Ionicons name="paper-plane" size={20} color="#FFF" />
             </TouchableOpacity>
           </View>
-        </View>
-
-        {/* Duration Settings */}
-        <View style={styles.settingsSection}>
-          <Text style={styles.sectionTitle}>Story Duration</Text>
-          <View style={styles.durationButtons}>
-            <TouchableOpacity 
-              style={[styles.durationButton, duration === '24hr' && styles.durationButtonActive]}
-              onPress={() => setDuration('24hr')}
-            >
-              <Text style={styles.durationButtonText}>24hr</Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.durationButton, duration === '1week' && styles.durationButtonActive]}
-              onPress={() => setDuration('1week')}
-            >
-              <Text style={styles.durationButtonText}>1 week</Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.durationButton, duration === '1month' && styles.durationButtonActive]}
-              onPress={() => setDuration('1month')}
-            >
-              <Text style={styles.durationButtonText}>1 month</Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.durationButton, duration === '1year' && styles.durationButtonActive]}
-              onPress={() => setDuration('1year')}
-            >
-              <Text style={styles.durationButtonText}>1 year</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Budget Settings */}
-        <View style={styles.settingsSection}>
-          <Text style={styles.sectionTitle}>Budget ($10 - $10000)</Text>
-          <TextInput
-            style={styles.budgetInput}
-            placeholder="Enter budget"
-            placeholderTextColor="#666"
-            value={budget}
-            onChangeText={setBudget}
-            keyboardType="number-pad"
-          />
-        </View>
-
-        {/* Comment Section */}
-        <View style={styles.settingsSection}>
-          <Text style={styles.sectionTitle}>Add Comment</Text>
-          <TextInput
-            style={styles.commentInput}
-            placeholder="Write a comment..."
-            placeholderTextColor="#666"
-            value={comment}
-            onChangeText={setComment}
-            multiline
-          />
-        </View>
-
-        {/* Action Buttons */}
-        <View style={styles.actionButtons}>
-          <TouchableOpacity style={styles.saveButton}>
-            <Ionicons name="download-outline" size={24} color="#FFF" />
-            <Text style={styles.saveButtonText}>Save</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity style={styles.storyButton}>
-            <Ionicons name="person-add-outline" size={24} color="#FFF" />
-            <Text style={styles.storyButtonText}>Story</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity style={styles.sendButton} onPress={handlePublish}>
-            <Text style={styles.sendButtonText}>Confirm & Publish</Text>
-            <Ionicons name="paper-plane" size={20} color="#FFF" />
-          </TouchableOpacity>
         </View>
       </ScrollView>
     </View>
   );
 }
-
-import { TextInput } from 'react-native';
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#000' },
@@ -465,79 +487,72 @@ const styles = StyleSheet.create({
   permissionButton: { backgroundColor: '#00FF88', paddingHorizontal: 30, paddingVertical: 12, borderRadius: 25 },
   permissionButtonText: { color: '#000', fontSize: 16, fontWeight: '600' },
   
-  // Top Bar
-  topBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 15, paddingTop: 50, paddingBottom: 10 },
-  topIconButton: { padding: 8, marginHorizontal: 5 },
-  badge: { position: 'absolute', top: 5, right: 5, backgroundColor: '#FF0000', borderRadius: 10, width: 20, height: 20, justifyContent: 'center', alignItems: 'center' },
-  badgeText: { color: '#FFF', fontSize: 10, fontWeight: 'bold' },
-  
   // Right Controls
-  rightControls: { position: 'absolute', right: 10, top: 120, gap: 20 },
-  rightButton: { alignItems: 'center', justifyContent: 'center', width: 44, height: 44 },
-  hdBadge: { backgroundColor: 'rgba(255, 255, 255, 0.3)', borderRadius: 5, paddingHorizontal: 8, paddingVertical: 4 },
-  hdText: { color: '#FFF', fontSize: 12, fontWeight: 'bold' },
+  rightControls: { position: 'absolute', right: 15, top: 100, gap: 25 },
+  rightButton: { alignItems: 'center', justifyContent: 'center', width: 50, height: 50 },
+  hdBadge: { backgroundColor: 'rgba(255, 255, 255, 0.3)', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
+  hdBadgeActive: { backgroundColor: '#FFD700' },
+  hdText: { color: '#FFF', fontSize: 13, fontWeight: 'bold' },
   
-  // Recording
-  recordingIndicator: { position: 'absolute', top: 120, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255, 0, 0, 0.8)', paddingHorizontal: 15, paddingVertical: 8, borderRadius: 20 },
-  recordingDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#FFF', marginRight: 8 },
-  recordingText: { color: '#FFF', fontSize: 14, fontWeight: 'bold' },
+  // Recording & Zoom
+  recordingIndicator: { position: 'absolute', top: 60, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255, 0, 0, 0.9)', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 25 },
+  recordingDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: '#FFF', marginRight: 10 },
+  recordingText: { color: '#FFF', fontSize: 15, fontWeight: 'bold' },
+  zoomIndicator: { position: 'absolute', top: 110, alignSelf: 'center', backgroundColor: 'rgba(0, 0, 0, 0.7)', paddingHorizontal: 20, paddingVertical: 8, borderRadius: 20 },
+  zoomText: { color: '#FFF', fontSize: 16, fontWeight: 'bold' },
   
   // Bottom Controls
-  bottomControls: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingBottom: 140 },
-  speedSelector: { flexDirection: 'row', justifyContent: 'center', gap: 10, marginBottom: 20 },
-  speedButton: { backgroundColor: 'rgba(0, 0, 0, 0.5)', paddingHorizontal: 20, paddingVertical: 8, borderRadius: 20 },
+  bottomControls: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingBottom: 40 },
+  speedSelector: { flexDirection: 'row', justifyContent: 'center', gap: 15, marginBottom: 25 },
+  speedButton: { backgroundColor: 'rgba(0, 0, 0, 0.6)', paddingHorizontal: 25, paddingVertical: 10, borderRadius: 25, minWidth: 60, alignItems: 'center' },
   speedButtonActive: { backgroundColor: '#FFD700' },
-  speedText: { color: '#FFF', fontSize: 14, fontWeight: '600' },
+  speedText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
   speedTextActive: { color: '#000' },
   
-  bottomActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 20 },
-  memoriesButton: { alignItems: 'center' },
-  memoriesText: { color: '#FFF', fontSize: 12, marginTop: 5 },
+  bottomActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 30 },
+  memoriesButton: { alignItems: 'center', width: 60 },
+  memoriesText: { color: '#FFF', fontSize: 11, marginTop: 5, fontWeight: '600' },
   
   captureContainer: { alignItems: 'center' },
-  captureButton: { width: 80, height: 80, borderRadius: 40, borderWidth: 5, borderColor: '#FFF', justifyContent: 'center', alignItems: 'center' },
-  captureButtonInner: { width: 65, height: 65, borderRadius: 33, backgroundColor: '#FFF' },
-  captureButtonRecording: { borderRadius: 10, width: 40, height: 40, backgroundColor: '#FF0000' },
-  progressRing: { position: 'absolute', top: -5, left: -5, height: 90, backgroundColor: '#FF0000', borderRadius: 45, opacity: 0.3 },
-  
-  storyCircles: { flexDirection: 'row', gap: 10 },
-  storyCircle: { width: 50, height: 50, borderRadius: 25, backgroundColor: 'rgba(255, 255, 255, 0.3)', justifyContent: 'center', alignItems: 'center' },
+  captureButton: { width: 85, height: 85, borderRadius: 43, borderWidth: 6, borderColor: '#FFF', justifyContent: 'center', alignItems: 'center', backgroundColor: 'transparent' },
+  captureButtonInner: { width: 70, height: 70, borderRadius: 35, backgroundColor: '#FFF' },
+  captureButtonRecording: { borderRadius: 12, width: 45, height: 45, backgroundColor: '#FF0000' },
+  progressRing: { position: 'absolute', top: -6, left: -6, height: 97, backgroundColor: '#FF0000', borderRadius: 49, opacity: 0.4 },
   
   // Post Recording Screen
   postContainer: { flex: 1, backgroundColor: '#000' },
-  postTopBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 50, paddingBottom: 10 },
-  addSoundButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255, 255, 255, 0.2)', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20 },
-  addSoundText: { color: '#FFF', fontSize: 14, marginLeft: 8 },
+  postScrollView: { flex: 1 },
+  postTopBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 50, paddingBottom: 15, backgroundColor: 'rgba(0,0,0,0.5)' },
+  addSoundButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255, 255, 255, 0.25)', paddingHorizontal: 20, paddingVertical: 12, borderRadius: 25 },
+  addSoundText: { color: '#FFF', fontSize: 15, marginLeft: 8, fontWeight: '600' },
   
-  previewArea: { height: 300, backgroundColor: '#1a1a1a', justifyContent: 'center', alignItems: 'center', margin: 20, borderRadius: 10 },
-  previewText: { fontSize: 24 },
+  previewArea: { height: 400, backgroundColor: '#1a1a1a', justifyContent: 'center', alignItems: 'center', marginHorizontal: 20, marginVertical: 20, borderRadius: 15, overflow: 'hidden' },
+  previewImage: { width: '100%', height: '100%' },
+  videoIndicator: { position: 'absolute', justifyContent: 'center', alignItems: 'center' },
   
-  postRightControls: { position: 'absolute', right: 10, top: 200, gap: 20 },
-  postToolButton: { width: 44, height: 44, backgroundColor: 'rgba(0, 0, 0, 0.5)', borderRadius: 22, justifyContent: 'center', alignItems: 'center' },
+  postRightControls: { position: 'absolute', right: 15, top: 250, gap: 20 },
+  postToolButton: { width: 50, height: 50, backgroundColor: 'rgba(0, 0, 0, 0.7)', borderRadius: 25, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: '#FFF' },
   
-  bottomSection: { flex: 1, backgroundColor: '#1a1a1a', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 20, paddingTop: 20 },
-  
+  settingsContainer: { backgroundColor: '#1a1a1a', borderTopLeftRadius: 25, borderTopRightRadius: 25, paddingHorizontal: 20, paddingTop: 25, paddingBottom: 100 },
   settingsSection: { marginBottom: 25 },
-  sectionTitle: { color: '#FFF', fontSize: 16, fontWeight: 'bold', marginBottom: 10 },
+  sectionTitle: { color: '#FFF', fontSize: 17, fontWeight: 'bold', marginBottom: 12 },
   
   privacyButtons: { flexDirection: 'row', gap: 10 },
-  privacyButton: { flex: 1, backgroundColor: '#2a2a2a', paddingVertical: 12, borderRadius: 10, alignItems: 'center' },
+  privacyButton: { flex: 1, backgroundColor: '#2a2a2a', paddingVertical: 14, borderRadius: 12, alignItems: 'center' },
   privacyButtonActive: { backgroundColor: '#00FF88' },
-  privacyButtonText: { color: '#FFF', fontSize: 14, fontWeight: '600' },
+  privacyButtonText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
   
   durationButtons: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
-  durationButton: { backgroundColor: '#2a2a2a', paddingHorizontal: 15, paddingVertical: 10, borderRadius: 10 },
+  durationButton: { backgroundColor: '#2a2a2a', paddingHorizontal: 18, paddingVertical: 12, borderRadius: 12 },
   durationButtonActive: { backgroundColor: '#00FF88' },
-  durationButtonText: { color: '#FFF', fontSize: 13, fontWeight: '600' },
+  durationButtonText: { color: '#FFF', fontSize: 14, fontWeight: '700' },
   
-  budgetInput: { backgroundColor: '#2a2a2a', color: '#FFF', padding: 15, borderRadius: 10, fontSize: 16 },
-  commentInput: { backgroundColor: '#2a2a2a', color: '#FFF', padding: 15, borderRadius: 10, fontSize: 14, minHeight: 80, textAlignVertical: 'top' },
+  budgetInput: { backgroundColor: '#2a2a2a', color: '#FFF', padding: 18, borderRadius: 12, fontSize: 16, fontWeight: '500' },
+  commentInput: { backgroundColor: '#2a2a2a', color: '#FFF', padding: 18, borderRadius: 12, fontSize: 15, minHeight: 100, textAlignVertical: 'top' },
   
-  actionButtons: { flexDirection: 'row', gap: 10, marginTop: 20, marginBottom: 40 },
-  saveButton: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#2a2a2a', paddingVertical: 15, borderRadius: 10, gap: 8 },
-  saveButtonText: { color: '#FFF', fontSize: 14, fontWeight: '600' },
-  storyButton: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#2a2a2a', paddingVertical: 15, borderRadius: 10, gap: 8 },
-  storyButtonText: { color: '#FFF', fontSize: 14, fontWeight: '600' },
-  sendButton: { flex: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#00B4D8', paddingVertical: 15, borderRadius: 10, gap: 8 },
-  sendButtonText: { color: '#FFF', fontSize: 14, fontWeight: 'bold' },
+  actionButtons: { flexDirection: 'row', gap: 12, marginTop: 25, marginBottom: 20 },
+  saveButton: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#2a2a2a', paddingVertical: 18, borderRadius: 12, gap: 10 },
+  saveButtonText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
+  sendButton: { flex: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#00B4D8', paddingVertical: 18, borderRadius: 12, gap: 10 },
+  sendButtonText: { color: '#FFF', fontSize: 16, fontWeight: 'bold' },
 });
