@@ -111,7 +111,7 @@ async def login(credentials: UserLogin):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.get("/auth/me", response_model=User)
-async def get_me(current_user: User = Depends(lambda token: get_current_user(token, db))):
+async def get_me(current_user: User = Depends(get_current_user_dependency)):
     """Get current user info"""
     return current_user
 
