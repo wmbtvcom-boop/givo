@@ -398,22 +398,6 @@ function PostRecordingScreen({ media, onDiscard }: { media: {uri: string, type: 
     }
   };
 
-      Alert.alert('Başarılı!', 'Hikaye yayınlandı!', [
-        { 
-          text: 'Tamam', 
-          onPress: () => {
-            onDiscard();
-            router.push('/(tabs)/stories');
-          }
-        }
-      ]);
-    } catch (error: any) {
-      Alert.alert('Hata', error.response?.data?.detail || 'Hikaye yayınlanamadı');
-    } finally {
-      setPublishing(false);
-    }
-  };
-
   const handleSave = async () => {
     try {
       const { status } = await MediaLibrary.requestPermissionsAsync();
