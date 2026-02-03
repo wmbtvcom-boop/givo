@@ -377,4 +377,10 @@ const styles = StyleSheet.create({
   historyLabel: { fontSize: 15, fontWeight: '600', color: '#333', marginBottom: 3 },
   historyDate: { fontSize: 12, color: '#999' },
   historyAmount: { fontSize: 16, fontWeight: 'bold', color: '#00C853' },
+  
+  fanAnimation: { position: 'absolute' },
+  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#333', marginBottom: 12 },
+  infoRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, gap: 10, borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
+  infoLabel: { flex: 1, fontSize: 14, color: '#333' },
+  infoAmount: { fontSize: 15, fontWeight: 'bold', color: '#00C853' },
 });
