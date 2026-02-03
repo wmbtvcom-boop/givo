@@ -470,13 +470,13 @@ function PostRecordingScreen({ media, onDiscard }: { media: {uri: string, type: 
 
           {/* Action Buttons */}
           <View style={styles.actionButtons}>
-            <TouchableOpacity style={styles.saveButton}>
+            <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
               <Ionicons name="download-outline" size={24} color="#FFF" />
               <Text style={styles.saveButtonText}>Save</Text>
             </TouchableOpacity>
             
-            <TouchableOpacity style={styles.sendButton} onPress={handlePublish}>
-              <Text style={styles.sendButtonText}>Publish</Text>
+            <TouchableOpacity style={styles.sendButton} onPress={handlePublish} disabled={publishing}>
+              <Text style={styles.sendButtonText}>{publishing ? 'Yayınlanıyor...' : 'Publish'}</Text>
               <Ionicons name="paper-plane" size={20} color="#FFF" />
             </TouchableOpacity>
           </View>
