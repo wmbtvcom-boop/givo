@@ -1,7 +1,8 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Platform } from 'react-native';
+import { View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
 export default function TabsLayout() {
   return (
@@ -36,12 +37,15 @@ export default function TabsLayout() {
           marginTop: 5,
         },
         tabBarBackground: () => (
-          <View style={{ 
-            flex: 1, 
-            borderRadius: 25, 
-            overflow: 'hidden',
-            background: 'linear-gradient(90deg, #8A2BE2 0%, #4169E1 100%)'
-          }} />
+          <LinearGradient
+            colors={['#8A2BE2', '#4169E1']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={{
+              flex: 1,
+              borderRadius: 25,
+            }}
+          />
         ),
       }}
     >
