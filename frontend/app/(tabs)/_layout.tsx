@@ -54,7 +54,7 @@ export default function TabsLayout() {
         options={{
           title: 'Hikayeler',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="sparkles" size={size} color={color} />,
+            <Ionicons name="sparkles" size={size} color={color} />
           ),
         }}
       />
@@ -63,7 +63,7 @@ export default function TabsLayout() {
         options={{
           title: 'Wallet',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="wallet" size={size} color={color} />,
+            <Ionicons name="wallet" size={size} color={color} />
           ),
         }}
       />
@@ -72,7 +72,7 @@ export default function TabsLayout() {
         options={{
           title: 'Camera',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="camera" size={size + 8} color={color} />,
+            <Ionicons name="camera" size={size + 8} color={color} />
           ),
           tabBarStyle: { display: 'none' },
         }}
@@ -82,7 +82,7 @@ export default function TabsLayout() {
         options={{
           title: 'Chat',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="chatbubbles" size={size} color={color} />,
+            <Ionicons name="chatbubbles" size={size} color={color} />
           ),
         }}
       />
@@ -91,7 +91,7 @@ export default function TabsLayout() {
         options={{
           title: 'Profile',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" size={size} color={color} />,
+            <Ionicons name="person" size={size} color={color} />
           ),
         }}
       />
