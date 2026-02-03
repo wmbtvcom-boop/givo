@@ -91,6 +91,7 @@ export default function Stories() {
   const [searchResults, setSearchResults] = useState<Story[]>([]);
   const [doubleTapVisible, setDoubleTapVisible] = useState<{[key: string]: boolean}>({});
   const [showTimeDetails, setShowTimeDetails] = useState<{[key: string]: boolean}>({});
+  const [showStoryMenu, setShowStoryMenu] = useState<{[key: string]: boolean}>({});
   const lastTap = useRef<{[key: string]: number}>({});
   const router = useRouter();
 
@@ -113,6 +114,43 @@ export default function Stories() {
     } finally {
       setLoading(false);
       setRefreshing(false);
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  menuButton: {
+    padding: 5,
+  },
+  storyMenu: {
+    backgroundColor: '#FFF',
+    borderRadius: 12,
+    marginHorizontal: 15,
+    marginBottom: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 15,
+    gap: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F5F5F5',
+  },
+  menuText: {
+    fontSize: 15,
+    color: '#333',
+    fontWeight: '500',
+  },
+  deleteText: {
+    color: '#FF3B30',
+  },
+
     }
   };
 
