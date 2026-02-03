@@ -121,6 +121,9 @@ backend:
       - working: true
         agent: "testing"
         comment: "Comprehensive testing completed. All scenarios passed: (1) Photo story with 24hr duration created successfully, (2) Video story with 1week duration created successfully, (3) Private story with 1month duration created successfully, (4) Story with 1year duration created successfully. All stories saved to database with correct fields (media_uri, media_type, privacy, duration, expires_at, created_at, likes, comments). Expiry dates calculated correctly based on duration."
+      - working: true
+        agent: "testing"
+        comment: "FINAL TESTING COMPLETE - Multi-image story support added and tested. Updated models.py to support media_uri as List[str] for multiple images/videos. All 4 story creation tests passed: (1) Multi-image photo story (3 images, 24hr, public), (2) Video story (1week, private), (3) Private story (1month), (4) 1year duration story. Database migration performed to convert old string media_uri to list format. All stories now support multiple media URIs."
 
   - task: "Story Get API"
     implemented: true
@@ -136,6 +139,9 @@ backend:
       - working: true
         agent: "testing"
         comment: "GET /api/stories endpoint working correctly. Retrieved 12 stories with proper structure. Privacy filtering works (returns public stories + user's own stories). All required fields present (_id, user_id, username, media_uri, media_type, privacy, duration, created_at, expires_at, likes, comments). Stories sorted by created_at descending."
+      - working: true
+        agent: "testing"
+        comment: "FINAL TESTING COMPLETE - Retrieved 28 stories successfully with updated multi-image support. Privacy filtering working correctly. All required fields present including media_uri as list. Stories sorted by created_at descending. All created test stories found in response."
 
   - task: "Story Like API"
     implemented: true
@@ -151,6 +157,9 @@ backend:
       - working: true
         agent: "testing"
         comment: "POST /api/stories/{story_id}/like endpoint working perfectly. All scenarios passed: (1) Like story returns 'Liked' message, (2) Unlike story (toggle) returns 'Unliked' message, (3) Invalid story ID returns 404 error correctly. Toggle functionality working as expected."
+      - working: true
+        agent: "testing"
+        comment: "FINAL TESTING COMPLETE - Like/unlike toggle functionality verified. (1) Like story returns 'Liked', (2) Unlike story returns 'Unliked', (3) Invalid story ID returns 404. Toggle working perfectly."
 
   - task: "Story Comment API"
     implemented: true
@@ -169,6 +178,9 @@ backend:
       - working: true
         agent: "testing"
         comment: "FIXED: Changed authentication to use authorization: str = Header(None) pattern consistent with other endpoints. All comment scenarios now passing: (1) Single comment added successfully, (2) Multiple comments added successfully. Comments saved with user_id, username, text, and created_at timestamp."
+      - working: true
+        agent: "testing"
+        comment: "FINAL TESTING COMPLETE - Comment functionality verified. (1) Single comment added successfully, (2) Multiple comments (3 total) added successfully. Comments persist correctly with user_id, username, text, and created_at timestamp."
 
 frontend:
   - task: "Modern Animated Login Screen"
