@@ -38,6 +38,8 @@ export default function Stories() {
   const [doubleTapVisible, setDoubleTapVisible] = useState<{[key: string]: boolean}>({});
   const [likeHearts, setLikeHearts] = useState<{[key: string]: boolean}>({});
   const [showMenu, setShowMenu] = useState<string | null>(null);
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [selectedUserProfile, setSelectedUserProfile] = useState<any>(null);
   const lastTap = useRef<{[key: string]: number}>({});
 
   useEffect(() => {
@@ -121,7 +123,13 @@ export default function Stories() {
           stories.map((story) => (
             <View key={story._id} style={styles.storyCard}>
               <View style={styles.storyHeader}>
-                <TouchableOpacity style={styles.userInfo} onPress={() => Alert.alert('Profile', `@${story.username}`)}>
+                <TouchableOpacity 
+                  style={styles.userInfo} 
+                  onPress={() => {
+                    setSelectedUserProfile({ username: story.username, user_id: story.user_id });
+                    setShowProfileModal(true);
+                  }}
+                >
                   <View style={styles.avatar}><Ionicons name="person" size={20} color="#8A2BE2" /></View>
                   <Text style={styles.username}>@{story.username}</Text>
                 </TouchableOpacity>
@@ -168,6 +176,91 @@ export default function Stories() {
                       {Array.from({length: 10}).map((_, i) => (
                         <Animatable.Text key={i} animation="fadeOutUp" delay={i * 50} duration={1500} style={{position: 'absolute', bottom: 0, left: `${Math.random() * 80 + 10}%`, fontSize: Math.random() * 20 + 25}}>
                           {['❤️', '💕', '💖'][Math.floor(Math.random() * 3)]}
+
+
+      {/* User Profile Modal */}
+      <Modal visible={showProfileModal} animationType="slide" transparent={true}>
+        <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end'}}>
+          <View style={{backgroundColor: '#FFF', borderTopLeftRadius: 25, borderTopRightRadius: 25, padding: 20}}>
+            {/* Profile Header */}
+            <View style={{alignItems: 'center', marginBottom: 25}}>
+              <View style={{width: 100, height: 100, borderRadius: 50, backgroundColor: '#F0F0F0', justifyContent: 'center', alignItems: 'center', marginBottom: 15}}>
+                <Ionicons name="person" size={50} color="#8A2BE2" />
+              </View>
+              <Text style={{fontSize: 24, fontWeight: 'bold', color: '#333'}}>@{selectedUserProfile?.username}</Text>
+              
+              {/* 3 Dots Menu */}
+              <TouchableOpacity 
+                style={{position: 'absolute', right: 0, top: 0, padding: 8}}
+                onPress={() => {
+                  Alert.alert(
+                    'Options',
+                    'Choose an action',
+                    [
+                      { text: 'Report User', onPress: () => Alert.alert('Reported', 'User reported'), style: 'destructive' },
+                      { text: 'Block User', onPress: () => Alert.alert('Blocked', 'User blocked'), style: 'destructive' },
+                      { text: 'Share Profile', onPress: () => Alert.alert('Share', 'Profile shared') },
+                      { text: 'Mute Stories', onPress: () => Alert.alert('Muted', 'Stories muted') },
+                      { text: 'Cancel', style: 'cancel' }
+                    ]
+                  );
+                }}
+              >
+                <Ionicons name="ellipsis-horizontal" size={24} color="#333" />
+              </TouchableOpacity>
+            </View>
+
+            {/* Action Buttons */}
+            <View style={{flexDirection: 'row', gap: 10, marginBottom: 20}}>
+              <TouchableOpacity 
+                style={{flex: 1, backgroundColor: '#8A2BE2', padding: 15, borderRadius: 12, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8}}
+                onPress={() => {
+                  setShowProfileModal(false);
+                  Alert.alert('View', `${selectedUserProfile?.username} hikayelerini görüntüle`);
+                }}
+              >
+                <Ionicons name="eye" size={20} color="#FFF" />
+                <Text style={{color: '#FFF', fontSize: 15, fontWeight: '600'}}>View</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity 
+                style={{flex: 1, backgroundColor: '#00C853', padding: 15, borderRadius: 12, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8}}
+                onPress={() => {
+                  setShowProfileModal(false);
+                  router.push('/(tabs)/chat');
+                }}
+              >
+                <Ionicons name="chatbubble" size={20} color="#FFF" />
+                <Text style={{color: '#FFF', fontSize: 15, fontWeight: '600'}}>Chat</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* User Stats */}
+            <View style={{flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 15, borderTopWidth: 1, borderTopColor: '#F0F0F0'}}>
+              <View style={{alignItems: 'center'}}>
+                <Text style={{fontSize: 20, fontWeight: 'bold', color: '#333'}}>0</Text>
+                <Text style={{fontSize: 12, color: '#999'}}>Posts</Text>
+              </View>
+              <View style={{alignItems: 'center'}}>
+                <Text style={{fontSize: 20, fontWeight: 'bold', color: '#333'}}>0</Text>
+                <Text style={{fontSize: 12, color: '#999'}}>Followers</Text>
+              </View>
+              <View style={{alignItems: 'center'}}>
+                <Text style={{fontSize: 20, fontWeight: 'bold', color: '#333'}}>0</Text>
+                <Text style={{fontSize: 12, color: '#999'}}>Following</Text>
+              </View>
+            </View>
+
+            <TouchableOpacity 
+              style={{backgroundColor: '#F5F5F5', padding: 15, borderRadius: 12, alignItems: 'center', marginTop: 15}}
+              onPress={() => setShowProfileModal(false)}
+            >
+              <Text style={{color: '#333', fontSize: 15, fontWeight: '600'}}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
                         </Animatable.Text>
                       ))}
                     </View>
