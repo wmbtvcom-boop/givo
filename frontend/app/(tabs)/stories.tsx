@@ -184,13 +184,21 @@ export default function Stories() {
                 <View style={styles.mediaContainer}>
                   {story.media_type === 'video' ? (
                     <TouchableOpacity style={styles.videoContainer} onPress={() => Alert.alert('Video Player', 'Video oynatma özelliği geliştirme aşamasında')}>
-                      <Image source={{ uri: story.media_uri }} style={styles.mediaImage} resizeMode="cover" />
+                      <Image 
+                        source={{ uri: Array.isArray(story.media_uri) ? story.media_uri[0] : story.media_uri }} 
+                        style={styles.mediaImage} 
+                        resizeMode="cover" 
+                      />
                       <View style={styles.videoOverlay}>
                         <Ionicons name="play-circle" size={60} color="rgba(255,255,255,0.9)" />
                       </View>
                     </TouchableOpacity>
                   ) : (
-                    <Image source={{ uri: story.media_uri }} style={styles.mediaImage} resizeMode="cover" />
+                    <Image 
+                      source={{ uri: Array.isArray(story.media_uri) ? story.media_uri[0] : story.media_uri }} 
+                      style={styles.mediaImage} 
+                      resizeMode="cover" 
+                    />
                   )}
                   
                   {/* Double Tap Hearts */}
@@ -304,7 +312,10 @@ export default function Stories() {
           <ScrollView>
             {searchResults.map(s => (
               <TouchableOpacity key={s._id} style={styles.searchResult} onPress={() => { setShowSearchModal(false); setSearchQuery(''); }}>
-                <Image source={{ uri: s.media_uri }} style={styles.searchThumb} />
+                <Image 
+                  source={{ uri: Array.isArray(s.media_uri) ? s.media_uri[0] : s.media_uri }} 
+                  style={styles.searchThumb} 
+                />
                 <View style={{flex: 1}}>
                   <Text style={styles.searchUser}>@{s.username}</Text>
                   {s.comment && <Text style={styles.searchComment} numberOfLines={1}>{s.comment}</Text>}
