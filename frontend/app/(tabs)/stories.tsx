@@ -7,6 +7,29 @@ import { useRouter } from 'expo-router';
 import axios from 'axios';
 import Constants from 'expo-constants';
 import * as Animatable from 'react-native-animatable';
+import { Video, ResizeMode } from 'expo-av';
+
+// Video Player Component
+const VideoPlayer = ({ uri }: { uri: string }) => {
+  const video = React.useRef<any>(null);
+  const [status, setStatus] = React.useState<any>({});
+
+  return (
+    <View style={{ width: '100%', height: '100%', backgroundColor: '#000' }}>
+      <Video
+        ref={video}
+        style={{ width: '100%', height: '100%' }}
+        source={{ uri }}
+        useNativeControls
+        resizeMode={ResizeMode.CONTAIN}
+        isLooping
+        onPlaybackStatusUpdate={status => setStatus(() => status)}
+      />
+    </View>
+  );
+};
+
+
 
 const BACKEND_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
 
