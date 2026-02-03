@@ -14,7 +14,7 @@ interface Story {
   _id: string;
   user_id: string;
   username: string;
-  media_uri: string;
+  media_uri: string | string[];  // Support both single and array
   media_type: string;
   comment?: string;
   budget?: number;
