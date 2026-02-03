@@ -62,7 +62,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(response.data);
     } catch (error) {
       console.error('Error fetching user:', error);
-      await logout();
+      // Don't logout automatically, just clear user
+      setUser(null);
     }
   };
 
