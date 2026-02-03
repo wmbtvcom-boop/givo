@@ -169,21 +169,6 @@ export default function Wallet() {
             <Text style={styles.actionText}>Receive</Text>
           </TouchableOpacity>
         </View>
-
-        {/* Earnings */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Earnings</Text>
-          <View style={styles.earningRow}>
-            <Ionicons name="play-circle" size={20} color="#667eea" />
-            <Text style={styles.earningLabel}>Ad Revenue</Text>
-            <Text style={styles.earningAmount}>${earnedBalance}</Text>
-          </View>
-          <View style={styles.earningRow}>
-            <Ionicons name="heart" size={20} color="#FF3B30" />
-            <Text style={styles.earningLabel}>Donations</Text>
-            <Text style={styles.earningAmount}>${donatedBalance}</Text>
-          </View>
-        </View>
       </ScrollView>
 
       {/* KYC Modal */}
