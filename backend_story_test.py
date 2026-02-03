@@ -2,8 +2,8 @@ import requests
 import json
 from datetime import datetime, timedelta
 
-# Backend URL
-BASE_URL = "http://localhost:8001/api"
+# Backend URL - using public URL from environment
+BASE_URL = "https://mobile-auth-bridge-1.preview.emergentagent.com/api"
 
 # Test user credentials (existing user from review request)
 TEST_EMAIL = "test@example.com"
