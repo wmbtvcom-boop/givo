@@ -109,8 +109,9 @@ async def login(credentials: UserLogin):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.get("/auth/me", response_model=User)
-async def get_me(current_user: User = Depends(lambda token: get_current_user(token, db))):
+async def get_me(authorization: str = Header(None)):
     """Get current user info"""
+    current_user = await get_current_user(authorization, db)
     return current_user
 
 @api_router.post("/auth/forgot-password")
@@ -182,9 +183,10 @@ async def reset_password(request: ResetPasswordRequest):
 @api_router.post("/stories", response_model=Story)
 async def create_story(
     story_data: StoryCreate,
-    current_user: User = Depends(lambda token: get_current_user(token, db))
+    authorization: str = Header(None)
 ):
     """Create a new story"""
+    current_user = await get_current_user(authorization, db)
     # Calculate expiry date based on duration
     duration_map = {
         '24hr': timedelta(hours=24),
