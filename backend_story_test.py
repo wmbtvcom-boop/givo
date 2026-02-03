@@ -152,7 +152,7 @@ def test_create_story_private():
     
     try:
         story_data = {
-            "media_uri": "https://images.unsplash.com/photo-1469474968028-56623f02e42e",
+            "media_uri": ["https://images.unsplash.com/photo-1469474968028-56623f02e42e"],
             "media_type": "photo",
             "privacy": "private",
             "duration": "1month"
