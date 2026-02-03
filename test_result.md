@@ -227,6 +227,8 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: "Phase 1 completed with major features. Backend story APIs implemented and working (logs show 200 OK). Frontend has: modern login, stories feed with like/comment/search, camera with photo/video. User reported video recording issues and requested double tap animation, comment modal, search modal. All features added. Ready for backend testing to verify all story endpoints work correctly."
+  - agent: "testing"
+    message: "Backend story API testing COMPLETE - All 4 story endpoints tested and working correctly. Fixed critical authentication bug in comment endpoint (was using incorrect Depends pattern instead of Header pattern). Also fixed same issue in donate endpoint. All 11 test scenarios passed: (1) Login successful, (2-5) Story creation with different types/durations/privacy settings, (6) Get stories with privacy filtering, (7-9) Like/unlike toggle functionality, (10-11) Comment functionality. Test file created: /app/backend_story_test.py. Ready for frontend integration."
 
 backend:
   - task: "User Registration API"
