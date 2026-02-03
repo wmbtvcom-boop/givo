@@ -1,15 +1,30 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import { useAuth } from '../../contexts/AuthContext';
+import { useRouter } from 'expo-router';
 
 export default function Camera() {
+  const { user } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!user) {
+      router.push('/(auth)/login');
+    }
+  }, [user]);
+
   const handleOpenCamera = () => {
     Alert.alert(
       'Camera',
       'Camera özellikleri yakında eklenecek!\n\n- Fotoğraf ve video çekimi (30 saniye)\n- Video efektleri\n- Filtreler\n- Hikaye paylaşımı'
     );
   };
+
+  if (!user) {
+    return null;
+  }
 
   return (
     <View style={styles.container}>

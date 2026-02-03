@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -16,6 +16,12 @@ export default function Profile() {
   const { user, logout } = useAuth();
   const router = useRouter();
 
+  useEffect(() => {
+    if (!user) {
+      router.push('/(auth)/login');
+    }
+  }, [user]);
+
   const handleLogout = () => {
     Alert.alert('Çıkış Yap', 'Çıkış yapmak istediğinizden emin misiniz?', [
       { text: 'İptal', style: 'cancel' },
@@ -24,11 +30,15 @@ export default function Profile() {
         style: 'destructive',
         onPress: async () => {
           await logout();
-          router.replace('/(auth)/login');
+          router.replace('/(tabs)/stories');
         },
       },
     ]);
   };
+
+  if (!user) {
+    return null;
+  }
 
   return (
     <View style={styles.container}>
