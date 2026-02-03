@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, RefreshControl, ActivityIndicator } from 'react-native';
+import React, { useEffect, useState, useRef } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, RefreshControl, ActivityIndicator, Modal, TextInput, Animated } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
 import axios from 'axios';
 import Constants from 'expo-constants';
+import * as Animatable from 'react-native-animatable';
 
 const BACKEND_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
 
@@ -26,6 +27,12 @@ export default function Stories() {
   const [stories, setStories] = useState<Story[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [showCommentModal, setShowCommentModal] = useState(false);
+  const [showSearchModal, setShowSearchModal] = useState(false);
+  const [selectedStory, setSelectedStory] = useState<Story | null>(null);
+  const [commentText, setCommentText] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<Story[]>([]);
 
   useEffect(() => {
     if (user && token) {
@@ -66,6 +73,41 @@ export default function Stories() {
       loadStories(); // Reload to get updated likes
     } catch (error) {
       console.error('Error liking story:', error);
+    }
+  };
+
+  const handleComment = async (storyId: string) => {
+    setSelectedStory(stories.find(s => s._id === storyId) || null);
+    setShowCommentModal(true);
+  };
+
+  const submitComment = async () => {
+    if (!token || !selectedStory || !commentText.trim()) return;
+    
+    try {
+      await axios.post(
+        `${BACKEND_URL}/api/stories/${selectedStory._id}/comment`,
+        { text: commentText },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setCommentText('');
+      setShowCommentModal(false);
+      loadStories();
+    } catch (error) {
+      console.error('Error adding comment:', error);
+    }
+  };
+
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
+    if (query.trim()) {
+      const filtered = stories.filter(s => 
+        s.username.toLowerCase().includes(query.toLowerCase()) ||
+        s.comment?.toLowerCase().includes(query.toLowerCase())
+      );
+      setSearchResults(filtered);
+    } else {
+      setSearchResults([]);
     }
   };
 
