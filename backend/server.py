@@ -221,8 +221,9 @@ async def create_story(
     return Story(**story_dict)
 
 @api_router.get("/stories")
-async def get_stories(current_user: User = Depends(lambda token: get_current_user(token, db))):
+async def get_stories(authorization: str = Header(None)):
     """Get all stories (respecting privacy settings)"""
+    current_user = await get_current_user(authorization, db)
     now = datetime.utcnow()
     
     # Get public stories and user's own stories
@@ -236,8 +237,9 @@ async def get_stories(current_user: User = Depends(lambda token: get_current_use
     return [Story(**story) for story in stories]
 
 @api_router.post("/stories/{story_id}/like")
-async def like_story(story_id: str, current_user: User = Depends(lambda token: get_current_user(token, db))):
+async def like_story(story_id: str, authorization: str = Header(None)):
     """Like a story"""
+    current_user = await get_current_user(authorization, db)
     user_id = str(current_user.id)
     
     # Check if already liked
