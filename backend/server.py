@@ -234,6 +234,11 @@ async def get_stories(authorization: str = Header(None)):
         ]
     }).sort("created_at", -1).to_list(100)
     
+    # Fix array media_uri to string
+    for story in stories:
+        if isinstance(story.get('media_uri'), list):
+            story['media_uri'] = story['media_uri'][0] if len(story['media_uri']) > 0 else ""
+    
     return [Story(**story) for story in stories]
 
 @api_router.post("/stories/{story_id}/like")
