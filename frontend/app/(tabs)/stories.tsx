@@ -22,30 +22,59 @@ interface Story {
   created_at: string;
 }
 
-// Double Tap Heart Component
+// Double Tap Heart Component - Enhanced
 const DoubleTapHeart = ({ visible, onHide }: { visible: boolean; onHide: () => void }) => {
   useEffect(() => {
     if (visible) {
-      setTimeout(onHide, 1000);
+      setTimeout(onHide, 1500);
     }
   }, [visible]);
 
   if (!visible) return null;
 
   return (
-    <Animatable.View
-      animation="zoomIn"
-      duration={300}
-      style={styles.doubleTapHeart}
-    >
+    <View style={styles.doubleTapContainer}>
+      {/* Multiple hearts with different animations */}
       <Animatable.Text
-        animation="fadeOut"
-        delay={500}
-        style={styles.heartEmoji}
+        animation="zoomIn"
+        duration={400}
+        style={[styles.heartEmoji, styles.mainHeart]}
       >
         ❤️
       </Animatable.Text>
-    </Animatable.View>
+      <Animatable.Text
+        animation="fadeOutUp"
+        delay={100}
+        duration={1000}
+        style={[styles.heartEmoji, styles.floatingHeart, { left: '30%', top: '40%' }]}
+      >
+        💕
+      </Animatable.Text>
+      <Animatable.Text
+        animation="fadeOutUp"
+        delay={200}
+        duration={1000}
+        style={[styles.heartEmoji, styles.floatingHeart, { right: '30%', top: '45%' }]}
+      >
+        💖
+      </Animatable.Text>
+      <Animatable.Text
+        animation="fadeOutUp"
+        delay={150}
+        duration={1000}
+        style={[styles.heartEmoji, styles.floatingHeart, { left: '25%', top: '55%' }]}
+      >
+        💗
+      </Animatable.Text>
+      <Animatable.Text
+        animation="fadeOutUp"
+        delay={250}
+        duration={1000}
+        style={[styles.heartEmoji, styles.floatingHeart, { right: '25%', top: '50%' }]}
+      >
+        💓
+      </Animatable.Text>
+    </View>
   );
 };
 
@@ -61,7 +90,9 @@ export default function Stories() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<Story[]>([]);
   const [doubleTapVisible, setDoubleTapVisible] = useState<{[key: string]: boolean}>({});
+  const [showTimeDetails, setShowTimeDetails] = useState<{[key: string]: boolean}>({});
   const lastTap = useRef<{[key: string]: number}>({});
+  const router = useRouter();
 
   useEffect(() => {
     if (user && token) {
@@ -199,15 +230,26 @@ export default function Stories() {
             <View key={story._id} style={styles.storyCard}>
               {/* Story Header */}
               <View style={styles.storyHeader}>
-                <View style={styles.userInfo}>
+                <TouchableOpacity 
+                  style={styles.userInfo}
+                  onPress={() => {
+                    // Navigate to user profile
+                    // For now just show alert, later implement profile screen
+                    alert(`Profil: @${story.username}`);
+                  }}
+                >
                   <View style={styles.avatar}>
                     <Ionicons name="person" size={20} color="#8A2BE2" />
                   </View>
                   <Text style={styles.username}>@{story.username}</Text>
-                </View>
-                <Text style={styles.timestamp}>
-                  {new Date(story.created_at).toLocaleDateString('tr-TR')}
-                </Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => setShowTimeDetails(prev => ({ ...prev, [story._id]: !prev[story._id] }))}>
+                  <Text style={styles.timestamp}>
+                    {showTimeDetails[story._id] 
+                      ? new Date(story.created_at).toLocaleString('tr-TR')
+                      : new Date(story.created_at).toLocaleDateString('tr-TR')}
+                  </Text>
+                </TouchableOpacity>
               </View>
 
               {/* Media Preview with Double Tap */}
@@ -511,13 +553,26 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  doubleTapHeart: {
+  doubleTapContainer: {
     position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     justifyContent: 'center',
     alignItems: 'center',
+    pointerEvents: 'none',
   },
   heartEmoji: {
-    fontSize: 100,
+    fontSize: 80,
+  },
+  mainHeart: {
+    fontSize: 120,
+    position: 'absolute',
+  },
+  floatingHeart: {
+    fontSize: 50,
+    position: 'absolute',
   },
   storyComment: {
     padding: 15,
@@ -692,6 +747,11 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 12,
     gap: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 2,
   },
   searchThumbnail: {
     width: 60,
