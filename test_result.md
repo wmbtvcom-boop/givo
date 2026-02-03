@@ -124,6 +124,9 @@ backend:
       - working: true
         agent: "testing"
         comment: "FINAL TESTING COMPLETE - Multi-image story support added and tested. Updated models.py to support media_uri as List[str] for multiple images/videos. All 4 story creation tests passed: (1) Multi-image photo story (3 images, 24hr, public), (2) Video story (1week, private), (3) Private story (1month), (4) 1year duration story. Database migration performed to convert old string media_uri to list format. All stories now support multiple media URIs."
+      - working: true
+        agent: "testing"
+        comment: "COMPREHENSIVE BACKEND TESTING - All 15 backend APIs tested. Story Create API working perfectly. Fixed ObjectId serialization issue by converting ObjectId to string before returning response. Multi-image story creation tested successfully with 2 images."
 
   - task: "Story Get API"
     implemented: true
