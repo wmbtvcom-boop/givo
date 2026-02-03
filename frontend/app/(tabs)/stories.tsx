@@ -36,6 +36,7 @@ export default function Stories() {
   const [commentText, setCommentText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [doubleTapVisible, setDoubleTapVisible] = useState<{[key: string]: boolean}>({});
+  const [likeHearts, setLikeHearts] = useState<{[key: string]: boolean}>({});
   const [showMenu, setShowMenu] = useState<string | null>(null);
   const lastTap = useRef<{[key: string]: number}>({});
 
@@ -71,8 +72,15 @@ export default function Stories() {
     lastTap.current[storyId] = now;
   };
 
-  const handleLike = async (storyId: string) => {
+  const handleLike = async (storyId: string, fromButton: boolean = false) => {
     if (!token) return;
+    
+    if (fromButton) {
+      // Show like hearts animation
+      setLikeHearts(prev => ({ ...prev, [storyId]: true }));
+      setTimeout(() => setLikeHearts(prev => ({ ...prev, [storyId]: false })), 1500);
+    }
+    
     try {
       await axios.post(`${BACKEND_URL}/api/stories/${storyId}/like`, {}, 
         { headers: { Authorization: `Bearer ${token}` } });
@@ -146,31 +154,46 @@ export default function Stories() {
 
               {showMenu === story._id && (
                 <View style={styles.menu}>
-                  {story.user_id === user?.email && (
-                    <TouchableOpacity style={styles.menuItem} onPress={() => handleMenuAction('delete', story)}>
-                      <Ionicons name="trash-outline" size={20} color="#FF3B30" />
-                      <Text style={[styles.menuText, {color: '#FF3B30'}]}>Delete</Text>
-                    </TouchableOpacity>
+                  {story.user_id === user?.email ? (
+                    <>
+                      <TouchableOpacity style={styles.menuItem} onPress={() => handleMenuAction('delete', story)}>
+                        <Ionicons name="trash-outline" size={20} color="#FF3B30" />
+                        <Text style={[styles.menuText, {color: '#FF3B30'}]}>Delete Photo</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity style={styles.menuItem} onPress={() => handleMenuAction('copy', story)}>
+                        <Ionicons name="link-outline" size={20} color="#333" />
+                        <Text style={styles.menuText}>Copy Link</Text>
+                      </TouchableOpacity>
+                    </>
+                  ) : (
+                    <>
+                      <TouchableOpacity style={styles.menuItem} onPress={() => handleMenuAction('copy', story)}>
+                        <Ionicons name="link-outline" size={20} color="#333" />
+                        <Text style={styles.menuText}>Copy Link</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity style={styles.menuItem} onPress={() => handleMenuAction('report', story)}>
+                        <Ionicons name="flag-outline" size={20} color="#FF3B30" />
+                        <Text style={[styles.menuText, {color: '#FF3B30'}]}>Report</Text>
+                      </TouchableOpacity>
+                    </>
                   )}
-                  <TouchableOpacity style={styles.menuItem} onPress={() => handleMenuAction('copy', story)}>
-                    <Ionicons name="link-outline" size={20} color="#333" />
-                    <Text style={styles.menuText}>Copy Link</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={styles.menuItem} onPress={() => handleMenuAction('report', story)}>
-                    <Ionicons name="flag-outline" size={20} color="#333" />
-                    <Text style={styles.menuText}>Report</Text>
-                  </TouchableOpacity>
                 </View>
               )}
 
               <TouchableWithoutFeedback onPress={() => handleDoubleTap(story._id)}>
                 <View style={styles.mediaContainer}>
-                  <Image source={{ uri: story.media_uri }} style={styles.mediaImage} resizeMode="cover" />
-                  {story.media_type === 'video' && (
-                    <View style={styles.videoOverlay}>
-                      <Ionicons name="play-circle" size={50} color="rgba(255,255,255,0.8)" />
-                    </View>
+                  {story.media_type === 'video' ? (
+                    <TouchableOpacity style={styles.videoContainer} onPress={() => Alert.alert('Video Player', 'Video oynatma özelliği geliştirme aşamasında')}>
+                      <Image source={{ uri: story.media_uri }} style={styles.mediaImage} resizeMode="cover" />
+                      <View style={styles.videoOverlay}>
+                        <Ionicons name="play-circle" size={60} color="rgba(255,255,255,0.9)" />
+                      </View>
+                    </TouchableOpacity>
+                  ) : (
+                    <Image source={{ uri: story.media_uri }} style={styles.mediaImage} resizeMode="cover" />
                   )}
+                  
+                  {/* Double Tap Hearts */}
                   {doubleTapVisible[story._id] && (
                     <View style={styles.heartContainer}>
                       <Animatable.Text animation="zoomIn" duration={400} style={styles.mainHeart}>❤️</Animatable.Text>
@@ -180,16 +203,40 @@ export default function Stories() {
                       <Animatable.Text animation="fadeOutUp" delay={250} duration={1000} style={[styles.smallHeart, {right: '25%', top: '50%'}]}>💓</Animatable.Text>
                     </View>
                   )}
+                  
+                  {/* Like Button Hearts */}
+                  {likeHearts[story._id] && (
+                    <View style={styles.likeHeartsContainer}>
+                      {Array.from({length: 10}).map((_, i) => (
+                        <Animatable.Text
+                          key={i}
+                          animation="fadeOutUp"
+                          delay={i * 50}
+                          duration={1500}
+                          style={[styles.likeHeart, {
+                            left: `${Math.random() * 80 + 10}%`,
+                            fontSize: Math.random() * 20 + 25,
+                          }]}
+                        >
+                          {['❤️', '💕', '💖', '💗', '💓'][Math.floor(Math.random() * 5)]}
+                        </Animatable.Text>
+                      ))}
+                    </View>
+                  )}
                 </View>
               </TouchableWithoutFeedback>
 
               {story.comment && <Text style={styles.comment}>{story.comment}</Text>}
 
               <View style={styles.actions}>
-                <TouchableOpacity style={styles.actionBtn} onPress={() => handleLike(story._id)}>
+                <TouchableOpacity style={styles.actionBtn} onPress={() => handleLike(story._id, true)}>
                   <Ionicons name={story.likes.includes(user?.email || '') ? 'heart' : 'heart-outline'} size={24} color={story.likes.includes(user?.email || '') ? '#FF3B30' : '#333'} />
                   <Text style={styles.actionText}>{story.likes.length}</Text>
                 </TouchableOpacity>
+  videoContainer: { width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' },
+  likeHeartsContainer: { position: 'absolute', bottom: 0, left: 0, right: 0, height: '100%', pointerEvents: 'none' },
+  likeHeart: { position: 'absolute', bottom: 0 },
+
                 <TouchableOpacity style={styles.actionBtn} onPress={() => { setSelectedStory(story); setShowCommentModal(true); }}>
                   <Ionicons name="chatbubble-outline" size={22} color="#333" />
                   <Text style={styles.actionText}>{story.comments.length}</Text>
