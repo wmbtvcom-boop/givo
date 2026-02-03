@@ -19,7 +19,7 @@ export default function Camera() {
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
   const [zoom, setZoom] = useState<number>(0.2);
-  const [capturedMedia, setCapturedMedia] = useState<{uri: string, type: 'photo' | 'video'} | null>(null);
+  const [capturedMedia, setCapturedMedia] = useState<{uri: string, type: 'photo' | 'video'}[] | null>(null);
   const [nightMode, setNightMode] = useState(false);
   const [hdMode, setHdMode] = useState(true);
   
@@ -105,16 +105,19 @@ export default function Camera() {
     }
 
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.All,
+      mediaTypes: ['images', 'videos'],
       allowsEditing: false,
+      allowsMultipleSelection: true,
+      selectionLimit: 5,
       quality: 1,
     });
 
-    if (!result.canceled && result.assets[0]) {
-      setCapturedMedia({
-        uri: result.assets[0].uri,
-        type: result.assets[0].type === 'video' ? 'video' : 'photo'
-      });
+    if (!result.canceled && result.assets) {
+      const media = result.assets.map(asset => ({
+        uri: asset.uri,
+        type: asset.type === 'video' ? 'video' as const : 'photo' as const
+      }));
+      setCapturedMedia(media);
     }
   };
 
@@ -125,7 +128,7 @@ export default function Camera() {
           quality: hdMode ? 1 : 0.8,
           base64: false,
         });
-        setCapturedMedia({ uri: photo.uri, type: 'photo' });
+        setCapturedMedia([{ uri: photo.uri, type: 'photo' }]);
       } catch (error) {
         Alert.alert('Hata', 'Fotoğraf çekilemedi');
       }
