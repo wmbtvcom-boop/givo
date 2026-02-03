@@ -18,7 +18,7 @@ export default function Camera() {
   const [flash, setFlash] = useState<FlashMode>('off');
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
-  const [zoom, setZoom] = useState<number>(0);
+  const [zoom, setZoom] = useState<number>(0.2);
   const [capturedMedia, setCapturedMedia] = useState<{uri: string, type: 'photo' | 'video'} | null>(null);
   const [nightMode, setNightMode] = useState(false);
   const [hdMode, setHdMode] = useState(true);
@@ -134,6 +134,15 @@ export default function Camera() {
 
   const startRecording = async () => {
     if (cameraRef.current && !isRecording) {
+      // Check microphone permission
+      if (!micPermission?.granted) {
+        const result = await requestMicPermission();
+        if (!result.granted) {
+          Alert.alert('İzin Gerekli', 'Video kaydetmek için mikrofon izni gerekli');
+          return;
+        }
+      }
+
       try {
         setIsRecording(true);
         setRecordingTime(0);
@@ -162,7 +171,8 @@ export default function Camera() {
           setCapturedMedia({ uri: video.uri, type: 'video' });
         }
       } catch (error) {
-        console.error(error);
+        console.error('Video recording error:', error);
+        Alert.alert('Hata', 'Video kaydedilemedi. Mikrofon iznini kontrol edin.');
         setIsRecording(false);
       }
     }
@@ -280,16 +290,16 @@ export default function Camera() {
               <Text style={[styles.speedText, zoom === 0 && styles.speedTextActive]}>.5x</Text>
             </TouchableOpacity>
             <TouchableOpacity 
+              style={[styles.speedButton, zoom === 0.2 && styles.speedButtonActive]}
+              onPress={() => setZoomLevel(0.2)}
+            >
+              <Text style={[styles.speedText, zoom === 0.2 && styles.speedTextActive]}>1x</Text>
+            </TouchableOpacity>
+            <TouchableOpacity 
               style={[styles.speedButton, zoom === 0.5 && styles.speedButtonActive]}
               onPress={() => setZoomLevel(0.5)}
             >
-              <Text style={[styles.speedText, zoom === 0.5 && styles.speedTextActive]}>1x</Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.speedButton, zoom === 1 && styles.speedButtonActive]}
-              onPress={() => setZoomLevel(1)}
-            >
-              <Text style={[styles.speedText, zoom === 1 && styles.speedTextActive]}>2x</Text>
+              <Text style={[styles.speedText, zoom === 0.5 && styles.speedTextActive]}>2x</Text>
             </TouchableOpacity>
           </View>
 
