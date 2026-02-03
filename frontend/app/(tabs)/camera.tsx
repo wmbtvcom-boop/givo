@@ -42,17 +42,23 @@ export default function Camera() {
     };
   }, []);
 
-  if (!permission) {
+  if (!cameraPermission || !micPermission) {
     return <View style={styles.container} />;
   }
 
-  if (!permission.granted) {
+  if (!cameraPermission.granted || !micPermission.granted) {
     return (
       <View style={styles.container}>
         <View style={styles.permissionContainer}>
           <Ionicons name="camera-outline" size={80} color="#00FF88" />
-          <Text style={styles.permissionText}>Kamera İzni Gerekli</Text>
-          <TouchableOpacity onPress={requestPermission} style={styles.permissionButton}>
+          <Text style={styles.permissionText}>Kamera ve Mikrofon İzni Gerekli</Text>
+          <TouchableOpacity 
+            onPress={() => {
+              requestCameraPermission();
+              requestMicPermission();
+            }} 
+            style={styles.permissionButton}
+          >
             <Text style={styles.permissionButtonText}>İzin Ver</Text>
           </TouchableOpacity>
         </View>
@@ -337,16 +343,65 @@ function PostRecordingScreen({ media, onDiscard }: { media: {uri: string, type: 
   const [duration, setDuration] = useState<'24hr' | '1week' | '1month' | '1year'>('24hr');
   const [budget, setBudget] = useState('10');
   const [comment, setComment] = useState('');
-  const [showEditTools, setShowEditTools] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const { user, token } = useAuth();
   const router = useRouter();
+  const BACKEND_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
 
-  const handlePublish = () => {
-    Alert.alert('Başarılı', 'Hikaye yayınlandı!', [
-      { text: 'Tamam', onPress: () => {
-        onDiscard();
-        router.push('/(tabs)/stories');
-      }}
-    ]);
+  const handlePublish = async () => {
+    if (!user || !token) {
+      Alert.alert('Error', 'Login gerekli');
+      return;
+    }
+
+    setPublishing(true);
+    try {
+      const response = await axios.post(
+        `${BACKEND_URL}/api/stories`,
+        {
+          media_uri: media.uri,
+          media_type: media.type,
+          privacy: privacy,
+          duration: duration,
+          budget: parseFloat(budget) || 0,
+          comment: comment,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      Alert.alert('Başarılı!', 'Hikaye yayınlandı!', [
+        { 
+          text: 'Tamam', 
+          onPress: () => {
+            onDiscard();
+            router.push('/(tabs)/stories');
+          }
+        }
+      ]);
+    } catch (error: any) {
+      Alert.alert('Hata', error.response?.data?.detail || 'Hikaye yayınlanamadı');
+    } finally {
+      setPublishing(false);
+    }
+  };
+
+  const handleSave = async () => {
+    try {
+      const { status } = await MediaLibrary.requestPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert('İzin Gerekli', 'Medya kaydetmek için izin gerekli');
+        return;
+      }
+
+      await MediaLibrary.saveToLibraryAsync(media.uri);
+      Alert.alert('Başarılı', 'Medya cihazınıza kaydedildi!');
+    } catch (error) {
+      Alert.alert('Hata', 'Medya kaydedilemedi');
+    }
   };
 
   const handleEditTool = (tool: string) => {
