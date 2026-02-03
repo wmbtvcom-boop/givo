@@ -102,6 +102,8 @@ export default function Stories() {
   const [doubleTapVisible, setDoubleTapVisible] = useState<{[key: string]: boolean}>({});
   const [likeHearts, setLikeHearts] = useState<{[key: string]: boolean}>({});
   const [showMenu, setShowMenu] = useState<string | null>(null);
+  const [showDonateModal, setShowDonateModal] = useState(false);
+  const [selectedStoryForDonate, setSelectedStoryForDonate] = useState<Story | null>(null);
   const lastTap = useRef<{[key: string]: number}>({});
 
   useEffect(() => {
@@ -231,6 +233,19 @@ export default function Stories() {
                     </>
                   ) : (
                     <>
+
+
+      {/* Donate Modal */}
+      <DonateModal 
+        visible={showDonateModal}
+        story={selectedStoryForDonate}
+        onClose={() => setShowDonateModal(false)}
+        onDonate={(method, amount) => {
+          Alert.alert('Başarılı!', `$${amount} bağış yapıldı (${method})!`);
+          setShowDonateModal(false);
+        }}
+      />
+
                       <TouchableOpacity style={styles.menuItem} onPress={() => handleMenuAction('copy', story)}>
                         <Ionicons name="link-outline" size={20} color="#333" />
                         <Text style={styles.menuText}>Copy Link</Text>
