@@ -343,12 +343,13 @@ export default function Camera() {
 }
 
 // Post-Recording Screen Component
-function PostRecordingScreen({ media, onDiscard }: { media: {uri: string, type: 'photo' | 'video'}, onDiscard: () => void }) {
+function PostRecordingScreen({ media, onDiscard }: { media: {uri: string, type: 'photo' | 'video'}[], onDiscard: () => void }) {
   const [privacy, setPrivacy] = useState<'public' | 'friends' | 'private'>('public');
   const [duration, setDuration] = useState<'24hr' | '1week' | '1month' | '1year'>('24hr');
   const [budget, setBudget] = useState('10');
   const [comment, setComment] = useState('');
   const [publishing, setPublishing] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const { user, token } = useAuth();
   const router = useRouter();
   const BACKEND_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
@@ -361,22 +362,41 @@ function PostRecordingScreen({ media, onDiscard }: { media: {uri: string, type: 
 
     setPublishing(true);
     try {
-      const response = await axios.post(
-        `${BACKEND_URL}/api/stories`,
-        {
-          media_uri: media.uri,
-          media_type: media.type,
-          privacy: privacy,
-          duration: duration,
-          budget: parseFloat(budget) || 0,
-          comment: comment,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
+      // Publish each media item
+      for (const item of media) {
+        await axios.post(
+          `${BACKEND_URL}/api/stories`,
+          {
+            media_uri: item.uri,
+            media_type: item.type,
+            privacy: privacy,
+            duration: duration,
+            budget: parseFloat(budget) || 0,
+            comment: comment,
           },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+      }
+
+      Alert.alert('Başarılı!', `${media.length} hikaye yayınlandı!`, [
+        { 
+          text: 'Tamam', 
+          onPress: () => {
+            onDiscard();
+            router.push('/(tabs)/stories');
+          }
         }
-      );
+      ]);
+    } catch (error: any) {
+      Alert.alert('Hata', error.response?.data?.detail || 'Hikaye yayınlanamadı');
+    } finally {
+      setPublishing(false);
+    }
+  };
 
       Alert.alert('Başarılı!', 'Hikaye yayınlandı!', [
         { 
@@ -427,12 +447,41 @@ function PostRecordingScreen({ media, onDiscard }: { media: {uri: string, type: 
           </TouchableOpacity>
         </View>
 
-        {/* Preview Area with actual image */}
+        {/* Preview Area with actual image/video carousel */}
         <View style={styles.previewArea}>
-          <Image source={{ uri: media.uri }} style={styles.previewImage} resizeMode="contain" />
-          {media.type === 'video' && (
-            <View style={styles.videoIndicator}>
-              <Ionicons name="play-circle" size={60} color="rgba(255,255,255,0.8)" />
+          <ScrollView 
+            horizontal 
+            pagingEnabled 
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={(e) => {
+              const index = Math.floor(e.nativeEvent.contentOffset.x / e.nativeEvent.layoutMeasurement.width);
+              setCurrentIndex(index);
+            }}
+          >
+            {media.map((item, index) => (
+              <View key={index} style={styles.previewSlide}>
+                <Image source={{ uri: item.uri }} style={styles.previewImage} resizeMode="contain" />
+                {item.type === 'video' && (
+                  <View style={styles.videoIndicator}>
+                    <Ionicons name="play-circle" size={60} color="rgba(255,255,255,0.8)" />
+                  </View>
+                )}
+              </View>
+            ))}
+          </ScrollView>
+          
+          {/* Page Indicator */}
+          {media.length > 1 && (
+            <View style={styles.pageIndicator}>
+              {media.map((_, index) => (
+                <View 
+                  key={index} 
+                  style={[
+                    styles.pageDot,
+                    index === currentIndex && styles.pageDotActive
+                  ]} 
+                />
+              ))}
             </View>
           )}
         </View>
@@ -569,6 +618,11 @@ const styles = StyleSheet.create({
   // Right Controls
   rightControls: { position: 'absolute', right: 15, top: 100, gap: 25 },
   rightButton: { alignItems: 'center', justifyContent: 'center', width: 50, height: 50 },
+  previewSlide: { width: 400, height: 400, justifyContent: 'center', alignItems: 'center' },
+  pageIndicator: { position: 'absolute', bottom: 10, alignSelf: 'center', flexDirection: 'row', gap: 6 },
+  pageDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.5)' },
+  pageDotActive: { backgroundColor: '#FFF', width: 24 },
+
   hdBadge: { backgroundColor: 'rgba(255, 255, 255, 0.3)', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
   hdBadgeActive: { backgroundColor: '#FFD700' },
   hdText: { color: '#FFF', fontSize: 13, fontWeight: 'bold' },
