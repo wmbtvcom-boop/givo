@@ -404,6 +404,10 @@ async def get_messages(other_user_id: str, authorization: str = Header(None)):
         ]
     }).sort("timestamp", 1).to_list(1000)
     
+    # Convert ObjectId to string
+    for msg in messages:
+        msg['_id'] = str(msg['_id'])
+    
     return messages
 
 @api_router.post("/chat/send")
