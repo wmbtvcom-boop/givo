@@ -46,8 +46,8 @@ def test_login():
         return False
 
 def test_create_story_photo():
-    """Test creating a photo story"""
-    print_test_header("Create Photo Story (24hr, public)")
+    """Test creating a photo story with multiple images"""
+    print_test_header("Create Photo Story (24hr, public, multi-image)")
     
     if not auth_token:
         print_result(False, "No auth token available")
@@ -55,7 +55,11 @@ def test_create_story_photo():
     
     try:
         story_data = {
-            "media_uri": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4",
+            "media_uri": [
+                "https://images.unsplash.com/photo-1506905925346-21bda4d32df4",
+                "https://images.unsplash.com/photo-1469474968028-56623f02e42e",
+                "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c"
+            ],
             "media_type": "photo",
             "privacy": "public",
             "duration": "24hr",
@@ -76,7 +80,8 @@ def test_create_story_photo():
             created_story_ids.append(story_id)
             
             # Verify response structure
-            assert data.get("media_uri") == story_data["media_uri"], "Media URI mismatch"
+            assert isinstance(data.get("media_uri"), list), "Media URI should be a list"
+            assert len(data.get("media_uri")) == 3, "Should have 3 images"
             assert data.get("media_type") == "photo", "Media type mismatch"
             assert data.get("privacy") == "public", "Privacy mismatch"
             assert data.get("duration") == "24hr", "Duration mismatch"
@@ -85,7 +90,7 @@ def test_create_story_photo():
             assert data.get("likes") == [], "Likes should be empty"
             assert data.get("comments") == [], "Comments should be empty"
             
-            print_result(True, f"Photo story created successfully. ID: {story_id}")
+            print_result(True, f"Multi-image photo story created successfully. ID: {story_id}")
             return True
         else:
             print_result(False, f"Failed with status {response.status_code}: {response.text}")
