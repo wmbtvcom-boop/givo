@@ -8,22 +8,22 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#00FF88',
-        tabBarInactiveTintColor: '#666',
+        tabBarActiveTintColor: '#FFFFFF',
+        tabBarInactiveTintColor: 'rgba(255, 255, 255, 0.6)',
         tabBarStyle: {
           position: 'absolute',
-          bottom: 25,
+          bottom: 45,
           left: 20,
           right: 20,
-          backgroundColor: '#1a1a1a',
+          backgroundColor: 'transparent',
           borderRadius: 25,
           height: 70,
           paddingBottom: 10,
           paddingTop: 10,
           borderTopWidth: 0,
-          shadowColor: '#00FF88',
+          shadowColor: '#8A2BE2',
           shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.3,
+          shadowOpacity: 0.4,
           shadowRadius: 15,
           elevation: 10,
         },
@@ -35,6 +35,14 @@ export default function TabsLayout() {
         tabBarIconStyle: {
           marginTop: 5,
         },
+        tabBarBackground: () => (
+          <View style={{ 
+            flex: 1, 
+            borderRadius: 25, 
+            overflow: 'hidden',
+            background: 'linear-gradient(90deg, #8A2BE2 0%, #4169E1 100%)'
+          }} />
+        ),
       }}
     >
       <Tabs.Screen
