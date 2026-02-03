@@ -267,22 +267,22 @@ export default function Camera() {
           {/* Speed/Zoom Selector */}
           <View style={styles.speedSelector}>
             <TouchableOpacity 
+              style={[styles.speedButton, zoom === 0 && styles.speedButtonActive]}
+              onPress={() => setZoomLevel(0)}
+            >
+              <Text style={[styles.speedText, zoom === 0 && styles.speedTextActive]}>.5x</Text>
+            </TouchableOpacity>
+            <TouchableOpacity 
               style={[styles.speedButton, zoom === 0.5 && styles.speedButtonActive]}
               onPress={() => setZoomLevel(0.5)}
             >
-              <Text style={[styles.speedText, zoom === 0.5 && styles.speedTextActive]}>.5x</Text>
+              <Text style={[styles.speedText, zoom === 0.5 && styles.speedTextActive]}>1x</Text>
             </TouchableOpacity>
             <TouchableOpacity 
               style={[styles.speedButton, zoom === 1 && styles.speedButtonActive]}
               onPress={() => setZoomLevel(1)}
             >
-              <Text style={[styles.speedText, zoom === 1 && styles.speedTextActive]}>1x</Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.speedButton, zoom === 2 && styles.speedButtonActive]}
-              onPress={() => setZoomLevel(2)}
-            >
-              <Text style={[styles.speedText, zoom === 2 && styles.speedTextActive]}>2x</Text>
+              <Text style={[styles.speedText, zoom === 1 && styles.speedTextActive]}>2x</Text>
             </TouchableOpacity>
           </View>
 
