@@ -200,7 +200,6 @@ export default function Camera() {
 
   const setZoomLevel = (level: number) => {
     setZoom(level);
-    Alert.alert('Zoom', `${level}x zoom aktif`);
   };
 
   if (!user) {
