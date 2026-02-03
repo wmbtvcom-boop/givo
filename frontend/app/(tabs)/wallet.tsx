@@ -110,6 +110,16 @@ export default function Wallet() {
         <View style={styles.timerCard}>
           <LinearGradient colors={['#667eea', '#764ba2']} style={styles.timerGradient}>
             <View style={styles.timerContent}>
+              {isAdRunning && (
+                <Animatable.View 
+                  animation="rotate" 
+                  iterationCount="infinite" 
+                  duration={2000}
+                  style={styles.fanAnimation}
+                >
+                  <Ionicons name="radio-button-on" size={50} color="rgba(255,255,255,0.3)" />
+                </Animatable.View>
+              )}
               <Text style={styles.timerLabel}>{isAdRunning ? 'RUNNING' : 'IDLE'}</Text>
               <Text style={styles.timerText}>{isAdRunning ? formatTime(adTimer) : '00:00:00'}</Text>
             </View>
@@ -186,6 +196,12 @@ export default function Wallet() {
               <TextInput style={styles.input} placeholder="First Name" value={kycData.firstName} onChangeText={t => setKycData({...kycData, firstName: t})} />
               <TextInput style={styles.input} placeholder="Last Name" value={kycData.lastName} onChangeText={t => setKycData({...kycData, lastName: t})} />
               <TextInput style={styles.input} placeholder="Address" value={kycData.address} onChangeText={t => setKycData({...kycData, address: t})} multiline />
+  fanAnimation: { position: 'absolute' },
+  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#333', marginBottom: 12 },
+  infoRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, gap: 10, borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
+  infoLabel: { flex: 1, fontSize: 14, color: '#333' },
+  infoAmount: { fontSize: 15, fontWeight: 'bold', color: '#00C853' },
+
               <TouchableOpacity style={styles.uploadBtn} onPress={pickPassport}>
                 <Ionicons name="cloud-upload" size={24} color="#667eea" />
                 <Text style={styles.uploadText}>{kycData.passport ? 'Passport Uploaded' : 'Upload Passport'}</Text>
@@ -248,12 +264,27 @@ export default function Wallet() {
         <View style={styles.modalContainer}>
           <View style={styles.modal}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Transaction History</Text>
+              <Text style={styles.modalTitle}>Wallet Info</Text>
               <TouchableOpacity onPress={() => setShowInfo(false)}>
                 <Ionicons name="close" size={28} color="#333" />
               </TouchableOpacity>
             </View>
             <ScrollView style={styles.modalContent}>
+              {/* Earnings Breakdown */}
+              <Text style={styles.sectionTitle}>Earnings</Text>
+              <View style={styles.infoRow}>
+                <Ionicons name="play-circle" size={20} color="#667eea" />
+                <Text style={styles.infoLabel}>Ad Revenue</Text>
+                <Text style={styles.infoAmount}>${earnedBalance}</Text>
+              </View>
+              <View style={styles.infoRow}>
+                <Ionicons name="heart" size={20} color="#FF3B30" />
+                <Text style={styles.infoLabel}>Donations Received</Text>
+                <Text style={styles.infoAmount}>${donatedBalance}</Text>
+              </View>
+
+              {/* Transaction History */}
+              <Text style={[styles.sectionTitle, {marginTop: 20}]}>Transactions</Text>
               <View style={styles.historyItem}>
                 <Ionicons name="arrow-down-circle" size={24} color="#00C853" />
                 <View style={{flex: 1}}>
@@ -278,6 +309,19 @@ export default function Wallet() {
                 </View>
                 <Text style={styles.historyAmount}>+$5</Text>
               </View>
+
+              {/* Donations Given/Received */}
+              <Text style={[styles.sectionTitle, {marginTop: 20}]}>Donations</Text>
+              {donations.map((donation, index) => (
+                <View key={index} style={styles.historyItem}>
+                  <Ionicons name="heart-circle" size={24} color="#FF3B30" />
+                  <View style={{flex: 1}}>
+                    <Text style={styles.historyLabel}>@{donation.username}</Text>
+                    <Text style={styles.historyDate}>{donation.date}</Text>
+                  </View>
+                  <Text style={styles.historyAmount}>+${donation.amount}</Text>
+                </View>
+              ))}
             </ScrollView>
           </View>
         </View>
