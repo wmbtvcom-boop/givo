@@ -131,9 +131,6 @@ export default function Stories() {
           <TouchableOpacity style={styles.headerButton} onPress={() => setShowSearchModal(true)}>
             <Ionicons name="search" size={24} color="#FFF" />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.headerButton} onPress={handleNotificationPress}>
-            <Ionicons name="notifications-outline" size={24} color="#FFF" />
-          </TouchableOpacity>
         </View>
       </LinearGradient>
 
@@ -259,7 +256,11 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#FFF',
   },
-  notificationButton: {
+  headerButtons: {
+    flexDirection: 'row',
+    gap: 15,
+  },
+  headerButton: {
     padding: 8,
   },
   content: {
