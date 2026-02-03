@@ -70,3 +70,35 @@ class ResetCode(BaseModel):
     code: str
     created_at: datetime = Field(default_factory=datetime.utcnow)
     expires_at: datetime
+
+
+class StoryCreate(BaseModel):
+    media_uri: str
+    media_type: str  # 'photo' or 'video'
+    privacy: str  # 'public', 'friends', 'private'
+    duration: str  # '24hr', '1week', '1month', '1year'
+    budget: Optional[float] = None
+    comment: Optional[str] = None
+
+class Story(BaseModel):
+    id: Optional[PyObjectId] = Field(alias="_id", default=None)
+    user_id: str
+    username: str
+    media_uri: str
+    media_type: str
+    privacy: str
+    duration: str
+    budget: Optional[float] = None
+    comment: Optional[str] = None
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    expires_at: datetime
+    likes: List[str] = []
+    comments: List[dict] = []
+    donations: List[dict] = []
+    view_once: bool = False
+    viewed_by: List[str] = []
+
+    class Config:
+        populate_by_name = True
+        arbitrary_types_allowed = True
+        json_encoders = {ObjectId: str}
