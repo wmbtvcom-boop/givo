@@ -32,9 +32,12 @@ def log_warning(message):
 # Global variables to store test data
 registered_user_token = None
 reset_code = None
-test_user_email = "testauth@example.com"
+# Use timestamp to ensure unique email for each test run
+import time
+timestamp = int(time.time())
+test_user_email = f"testauth{timestamp}@example.com"
 test_user_password = "SecurePass123!"
-test_user_username = "testuser_auth"
+test_user_username = f"testuser_auth_{timestamp}"
 
 print("="*80)
 print("BACKEND AUTHENTICATION API TESTING")
