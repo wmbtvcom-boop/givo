@@ -109,51 +109,66 @@ user_problem_statement: |
 backend:
   - task: "Story Create API"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "POST /api/stories endpoint created. Stories being saved to DB. Needs testing with Authorization header."
+      - working: true
+        agent: "testing"
+        comment: "Comprehensive testing completed. All scenarios passed: (1) Photo story with 24hr duration created successfully, (2) Video story with 1week duration created successfully, (3) Private story with 1month duration created successfully, (4) Story with 1year duration created successfully. All stories saved to database with correct fields (media_uri, media_type, privacy, duration, expires_at, created_at, likes, comments). Expiry dates calculated correctly based on duration."
 
   - task: "Story Get API"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "GET /api/stories endpoint created. Respects privacy settings. Needs testing."
+      - working: true
+        agent: "testing"
+        comment: "GET /api/stories endpoint working correctly. Retrieved 12 stories with proper structure. Privacy filtering works (returns public stories + user's own stories). All required fields present (_id, user_id, username, media_uri, media_type, privacy, duration, created_at, expires_at, likes, comments). Stories sorted by created_at descending."
 
   - task: "Story Like API"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "POST /api/stories/{id}/like endpoint. Toggle like/unlike. Needs testing."
+      - working: true
+        agent: "testing"
+        comment: "POST /api/stories/{story_id}/like endpoint working perfectly. All scenarios passed: (1) Like story returns 'Liked' message, (2) Unlike story (toggle) returns 'Unliked' message, (3) Invalid story ID returns 404 error correctly. Toggle functionality working as expected."
 
   - task: "Story Comment API"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "POST /api/stories/{id}/comment endpoint. Adds comments. Needs testing."
+      - working: false
+        agent: "testing"
+        comment: "CRITICAL BUG FOUND: Comment endpoint had incorrect authentication implementation using Depends(lambda token: get_current_user(token, db)) which expected query parameter instead of Authorization header. This caused 422 error: Field 'token' required in query."
+      - working: true
+        agent: "testing"
+        comment: "FIXED: Changed authentication to use authorization: str = Header(None) pattern consistent with other endpoints. All comment scenarios now passing: (1) Single comment added successfully, (2) Multiple comments added successfully. Comments saved with user_id, username, text, and created_at timestamp."
 
 frontend:
   - task: "Modern Animated Login Screen"
