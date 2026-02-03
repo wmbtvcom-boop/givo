@@ -266,9 +266,11 @@ async def like_story(story_id: str, authorization: str = Header(None)):
 async def comment_story(
     story_id: str, 
     comment_text: dict,
-    current_user: User = Depends(lambda token: get_current_user(token, db))
+    authorization: str = Header(None)
 ):
     """Add comment to story"""
+    current_user = await get_current_user(authorization, db)
+    
     comment = {
         "user_id": str(current_user.id),
         "username": current_user.username,
