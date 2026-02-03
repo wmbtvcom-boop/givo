@@ -84,7 +84,7 @@ class Story(BaseModel):
     id: Optional[PyObjectId] = Field(alias="_id", default=None)
     user_id: str
     username: str
-    media_uri: List[str]  # Support multiple images/videos
+    media_uri: str  # Single media URI
     media_type: str
     privacy: str
     duration: str

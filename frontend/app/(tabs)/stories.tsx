@@ -14,7 +14,7 @@ interface Story {
   _id: string;
   user_id: string;
   username: string;
-  media_uri: string | string[];  // Support both single and array
+  media_uri: string;
   media_type: string;
   comment?: string;
   budget?: number;
@@ -195,7 +195,7 @@ export default function Stories() {
                     </TouchableOpacity>
                   ) : (
                     <Image 
-                      source={{ uri: Array.isArray(story.media_uri) ? story.media_uri[0] : story.media_uri }} 
+                      source={{ uri: story.media_uri }} 
                       style={styles.mediaImage} 
                       resizeMode="cover" 
                     />
