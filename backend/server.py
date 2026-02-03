@@ -8,14 +8,16 @@ from pathlib import Path
 from datetime import datetime, timedelta
 import random
 import string
+from bson import ObjectId
 
 from models import (
     User, UserCreate, UserLogin, Token, 
-    ForgotPasswordRequest, ResetPasswordRequest, ResetCode
+    ForgotPasswordRequest, ResetPasswordRequest, ResetCode,
+    Story, StoryCreate
 )
 from auth import (
     get_password_hash, verify_password, create_access_token,
-    get_current_user, ACCESS_TOKEN_EXPIRE_MINUTES, oauth2_scheme
+    get_current_user, ACCESS_TOKEN_EXPIRE_MINUTES
 )
 
 ROOT_DIR = Path(__file__).parent
@@ -42,10 +44,6 @@ logger = logging.getLogger(__name__)
 # ============================================
 # AUTH ENDPOINTS
 # ============================================
-
-# Dependency to get current user with db injected
-async def get_current_user_dependency(token: str = Depends(oauth2_scheme)):
-    return await get_current_user(token, db)
 
 @api_router.post("/auth/register", response_model=Token)
 async def register(user_data: UserCreate):
@@ -111,7 +109,7 @@ async def login(credentials: UserLogin):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.get("/auth/me", response_model=User)
-async def get_me(current_user: User = Depends(get_current_user_dependency)):
+async def get_me(current_user: User = Depends(lambda token: get_current_user(token, db))):
     """Get current user info"""
     return current_user
 
@@ -139,12 +137,47 @@ async def forgot_password(request: ForgotPasswordRequest):
     
     # TODO: Send email with reset code
     # For now, just log it (in production, use email service)
+    logger.info(f"Password reset code for {request.email}: {reset_code}")
+    
+    return {"message": "If email exists, reset code has been sent", "code": reset_code}
+
+@api_router.post("/auth/reset-password")
+async def reset_password(request: ResetPasswordRequest):
+    """Reset password with code"""
+    reset_code_doc = await db.reset_codes.find_one({
+        "email": request.email,
+        "code": request.reset_code
+    })
+    
+    if not reset_code_doc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid reset code"
+        )
+    
+    # Check if code expired
+    if reset_code_doc["expires_at"] < datetime.utcnow():
+        await db.reset_codes.delete_one({"_id": reset_code_doc["_id"]})
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Reset code has expired"
+        )
+    
+    # Update password
+    hashed_password = get_password_hash(request.new_password)
+    await db.users.update_one(
+        {"email": request.email},
+        {"$set": {"hashed_password": hashed_password}}
+    )
+    
+    # Delete used reset code
+    await db.reset_codes.delete_one({"_id": reset_code_doc["_id"]})
+    
+    return {"message": "Password reset successful"}
 
 # ============================================
 # STORY ENDPOINTS
 # ============================================
-
-from models import Story, StoryCreate
 
 @api_router.post("/stories", response_model=Story)
 async def create_story(
@@ -266,46 +299,6 @@ async def donate_to_story(
     )
     
     return {"message": "Donation successful"}
-
-from bson import ObjectId
-
-    logger.info(f"Password reset code for {request.email}: {reset_code}")
-    
-    return {"message": "If email exists, reset code has been sent", "code": reset_code}
-
-@api_router.post("/auth/reset-password")
-async def reset_password(request: ResetPasswordRequest):
-    """Reset password with code"""
-    reset_code_doc = await db.reset_codes.find_one({
-        "email": request.email,
-        "code": request.reset_code
-    })
-    
-    if not reset_code_doc:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid reset code"
-        )
-    
-    # Check if code expired
-    if reset_code_doc["expires_at"] < datetime.utcnow():
-        await db.reset_codes.delete_one({"_id": reset_code_doc["_id"]})
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Reset code has expired"
-        )
-    
-    # Update password
-    hashed_password = get_password_hash(request.new_password)
-    await db.users.update_one(
-        {"email": request.email},
-        {"$set": {"hashed_password": hashed_password}}
-    )
-    
-    # Delete used reset code
-    await db.reset_codes.delete_one({"_id": reset_code_doc["_id"]})
-    
-    return {"message": "Password reset successful"}
 
 # Include the router in the main app
 app.include_router(api_router)
