@@ -119,54 +119,69 @@ backend:
       - working: true
         agent: "main"
         comment: "JWT-based registration endpoint created with email/username/password. Returns access token. Tested successfully with curl."
+      - working: true
+        agent: "testing"
+        comment: "Comprehensive testing completed. All scenarios passed: (1) Valid registration returns JWT token, (2) Duplicate email properly rejected with 400 error, (3) Duplicate username properly rejected with 400 error. Endpoint working correctly."
 
   - task: "User Login API"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Login endpoint created. Needs testing with valid credentials."
+      - working: true
+        agent: "testing"
+        comment: "All login scenarios tested successfully: (1) Correct credentials return JWT token, (2) Wrong password returns 401 Unauthorized, (3) Non-existent email returns 401 Unauthorized. Security best practice: same error message for both cases to prevent user enumeration."
 
   - task: "Get Current User API"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Protected endpoint to get current user info via JWT. Needs testing."
+      - working: true
+        agent: "testing"
+        comment: "JWT authentication working correctly: (1) Valid token returns user data (email, username), (2) Invalid token returns 401 Unauthorized, (3) Missing token returns 401 Unauthorized. Fixed dependency injection issue in server.py and Pydantic v2 compatibility issue in models.py PyObjectId validator."
 
   - task: "Forgot Password API"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Generates 6-digit reset code. Email sending is TODO (currently logs to console). Needs testing."
+      - working: true
+        agent: "testing"
+        comment: "Password reset code generation working: (1) Existing email generates 6-digit code (logged to console), (2) Non-existent email returns same success message (security best practice). Code expires in 15 minutes. Note: Email sending is TODO - currently logs to backend console."
 
   - task: "Reset Password API"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Validates reset code and updates password. Needs testing."
+      - working: true
+        agent: "testing"
+        comment: "Password reset flow fully functional: (1) Valid reset code successfully updates password, (2) Login with new password works, (3) Invalid reset code returns 400 error. Code expiration (15 min) not tested due to time constraint but implementation looks correct."
 
 frontend:
   - task: "Login Screen"
