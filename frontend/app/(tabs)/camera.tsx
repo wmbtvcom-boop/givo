@@ -256,9 +256,9 @@ export default function Camera() {
         )}
 
         {/* Zoom Indicator */}
-        {zoom !== 1 && (
+        {zoom !== 0 && (
           <View style={styles.zoomIndicator}>
-            <Text style={styles.zoomText}>{zoom.toFixed(1)}x</Text>
+            <Text style={styles.zoomText}>{zoom === 0.5 ? '1' : zoom === 1 ? '2' : '0.5'}x</Text>
           </View>
         )}
 
