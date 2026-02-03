@@ -233,9 +233,6 @@ export default function Stories() {
                   <Ionicons name={story.likes.includes(user?.email || '') ? 'heart' : 'heart-outline'} size={24} color={story.likes.includes(user?.email || '') ? '#FF3B30' : '#333'} />
                   <Text style={styles.actionText}>{story.likes.length}</Text>
                 </TouchableOpacity>
-  videoContainer: { width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' },
-  likeHeartsContainer: { position: 'absolute', bottom: 0, left: 0, right: 0, height: '100%', pointerEvents: 'none' },
-  likeHeart: { position: 'absolute', bottom: 0 },
 
                 <TouchableOpacity style={styles.actionBtn} onPress={() => { setSelectedStory(story); setShowCommentModal(true); }}>
                   <Ionicons name="chatbubble-outline" size={22} color="#333" />
