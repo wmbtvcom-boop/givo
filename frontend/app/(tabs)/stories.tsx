@@ -86,7 +86,48 @@ const DonateModal = ({
         <View style={{backgroundColor: '#FFF', borderTopLeftRadius: 25, borderTopRightRadius: 25, padding: 20, maxHeight: '70%'}}>
           <View style={{flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20}}>
             <Text style={{fontSize: 20, fontWeight: 'bold', color: '#333'}}>Bağış Yap</Text>
-            <TouchableOpacity onPress={onClose}>\n              <Ionicons name=\"close\" size={28} color=\"#333\" />\n            </TouchableOpacity>\n          </View>\n\n          <Text style={{fontSize: 14, color: '#666', marginBottom: 15}}>@{story?.username} kullanıcısına bağış yapıyorsunuz</Text>\n\n          <TextInput \n            style={{backgroundColor: '#F5F5F5', padding: 15, borderRadius: 12, fontSize: 18, marginBottom: 20, fontWeight: 'bold'}}\n            placeholder=\"Miktar ($)\"\n            value={amount}\n            onChangeText={setAmount}\n            keyboardType=\"number-pad\"\n            placeholderTextColor=\"#999\"\n          />\n\n          <Text style={{fontSize: 16, fontWeight: '600', color: '#333', marginBottom: 15}}>Ödeme Yöntemi</Text>\n          \n          {paymentMethods.map(method => (\n            <TouchableOpacity \n              key={method.id}\n              style={[{flexDirection: 'row', alignItems: 'center', backgroundColor: selectedMethod === method.id ? 'rgba(138,43,226,0.1)' : '#F5F5F5', padding: 15, borderRadius: 12, marginBottom: 10, borderWidth: 2, borderColor: selectedMethod === method.id ? '#8A2BE2' : 'transparent'}]}\n              onPress={() => setSelectedMethod(method.id)}\n            >\n              <View style={{width: 40, height: 40, borderRadius: 20, backgroundColor: method.color, justifyContent: 'center', alignItems: 'center', marginRight: 12}}>\n                <Ionicons name={method.icon as any} size={20} color=\"#FFF\" />\n              </View>\n              <Text style={{fontSize: 16, fontWeight: '600', color: '#333'}}>{method.name}</Text>\n            </TouchableOpacity>\n          ))}\n\n          <TouchableOpacity \n            style={{backgroundColor: '#8A2BE2', padding: 16, borderRadius: 12, alignItems: 'center', marginTop: 10}}\n            onPress={handleDonate}\n          >\n            <Text style={{color: '#FFF', fontSize: 16, fontWeight: 'bold'}}>Bağışı Tamamla</Text>\n          </TouchableOpacity>\n        </View>\n      </View>\n    </Modal>\n  );\n};
+            <TouchableOpacity onPress={onClose}>
+              <Ionicons name=\"close\" size={28} color=\"#333\" />
+            </TouchableOpacity>
+          </View>
+
+          <Text style={{fontSize: 14, color: '#666', marginBottom: 15}}>@{story?.username} kullanıcısına bağış yapıyorsunuz</Text>
+
+          <TextInput 
+            style={{backgroundColor: '#F5F5F5', padding: 15, borderRadius: 12, fontSize: 18, marginBottom: 20, fontWeight: 'bold'}}
+            placeholder=\"Miktar ($)\"
+            value={amount}
+            onChangeText={setAmount}
+            keyboardType=\"number-pad\"
+            placeholderTextColor=\"#999\"
+          />
+
+          <Text style={{fontSize: 16, fontWeight: '600', color: '#333', marginBottom: 15}}>Ödeme Yöntemi</Text>
+          
+          {paymentMethods.map(method => (
+            <TouchableOpacity 
+              key={method.id}
+              style={[{flexDirection: 'row', alignItems: 'center', backgroundColor: selectedMethod === method.id ? 'rgba(138,43,226,0.1)' : '#F5F5F5', padding: 15, borderRadius: 12, marginBottom: 10, borderWidth: 2, borderColor: selectedMethod === method.id ? '#8A2BE2' : 'transparent'}]}
+              onPress={() => setSelectedMethod(method.id)}
+            >
+              <View style={{width: 40, height: 40, borderRadius: 20, backgroundColor: method.color, justifyContent: 'center', alignItems: 'center', marginRight: 12}}>
+                <Ionicons name={method.icon as any} size={20} color=\"#FFF\" />
+              </View>
+              <Text style={{fontSize: 16, fontWeight: '600', color: '#333'}}>{method.name}</Text>
+            </TouchableOpacity>
+          ))}
+
+          <TouchableOpacity 
+            style={{backgroundColor: '#8A2BE2', padding: 16, borderRadius: 12, alignItems: 'center', marginTop: 10}}
+            onPress={handleDonate}
+          >
+            <Text style={{color: '#FFF', fontSize: 16, fontWeight: 'bold'}}>Bağışı Tamamla</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+  );
+};
 
 export default function Stories() {
   const { user, token } = useAuth();
