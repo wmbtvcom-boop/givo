@@ -222,7 +222,7 @@ frontend:
 metadata:
   created_by: "main_agent"
   version: "1.0"
-  test_sequence: 2
+  test_sequence: 3
   run_ui: false
 
 test_plan:
@@ -238,6 +238,8 @@ agent_communication:
     message: "Phase 1 completed with major features. Backend story APIs implemented and working (logs show 200 OK). Frontend has: modern login, stories feed with like/comment/search, camera with photo/video. User reported video recording issues and requested double tap animation, comment modal, search modal. All features added. Ready for backend testing to verify all story endpoints work correctly."
   - agent: "testing"
     message: "Backend story API testing COMPLETE - All 4 story endpoints tested and working correctly. Fixed critical authentication bug in comment endpoint (was using incorrect Depends pattern instead of Header pattern). Also fixed same issue in donate endpoint. All 11 test scenarios passed: (1) Login successful, (2-5) Story creation with different types/durations/privacy settings, (6) Get stories with privacy filtering, (7-9) Like/unlike toggle functionality, (10-11) Comment functionality. Test file created: /app/backend_story_test.py. Ready for frontend integration."
+  - agent: "testing"
+    message: "FINAL COMPREHENSIVE TESTING COMPLETE - All 11/11 tests passed! Updated backend to support multi-image stories (media_uri as List[str]). Performed database migration to convert old string media_uri to list format. All story endpoints verified: (1) Login successful, (2) Multi-image photo story creation (3 images, 24hr, public), (3) Video story creation (1week, private), (4) Private story (1month), (5) 1year duration story, (6) Get stories with privacy filtering (28 stories retrieved), (7) Like story, (8) Unlike story (toggle), (9) Invalid story ID returns 404, (10) Add single comment, (11) Add multiple comments. All features working perfectly including multi-image support, privacy settings, duration/expiry calculations, like toggle, and comment persistence."
 
 backend:
   - task: "User Registration API"
