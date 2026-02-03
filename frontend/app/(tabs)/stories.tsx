@@ -127,9 +127,14 @@ export default function Stories() {
         style={styles.header}
       >
         <Text style={styles.headerTitle}>Hikayeler</Text>
-        <TouchableOpacity style={styles.notificationButton} onPress={handleNotificationPress}>
-          <Ionicons name="notifications-outline" size={24} color="#FFF" />
-        </TouchableOpacity>
+        <View style={styles.headerButtons}>
+          <TouchableOpacity style={styles.headerButton} onPress={() => setShowSearchModal(true)}>
+            <Ionicons name="search" size={24} color="#FFF" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.headerButton} onPress={handleNotificationPress}>
+            <Ionicons name="notifications-outline" size={24} color="#FFF" />
+          </TouchableOpacity>
+        </View>
       </LinearGradient>
 
       <ScrollView 
