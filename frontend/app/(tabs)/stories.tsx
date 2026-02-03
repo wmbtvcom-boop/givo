@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, RefreshControl, ActivityIndicator, Modal, TextInput, Animated } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, RefreshControl, ActivityIndicator, Modal, TextInput, Animated, TouchableWithoutFeedback, KeyboardAvoidingView, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
@@ -22,6 +22,33 @@ interface Story {
   created_at: string;
 }
 
+// Double Tap Heart Component
+const DoubleTapHeart = ({ visible, onHide }: { visible: boolean; onHide: () => void }) => {
+  useEffect(() => {
+    if (visible) {
+      setTimeout(onHide, 1000);
+    }
+  }, [visible]);
+
+  if (!visible) return null;
+
+  return (
+    <Animatable.View
+      animation="zoomIn"
+      duration={300}
+      style={styles.doubleTapHeart}
+    >
+      <Animatable.Text
+        animation="fadeOut"
+        delay={500}
+        style={styles.heartEmoji}
+      >
+        ❤️
+      </Animatable.Text>
+    </Animatable.View>
+  );
+};
+
 export default function Stories() {
   const { user, token } = useAuth();
   const [stories, setStories] = useState<Story[]>([]);
@@ -33,6 +60,8 @@ export default function Stories() {
   const [commentText, setCommentText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<Story[]>([]);
+  const [doubleTapVisible, setDoubleTapVisible] = useState<{[key: string]: boolean}>({});
+  const lastTap = useRef<{[key: string]: number}>({});
 
   useEffect(() => {
     if (user && token) {
@@ -61,6 +90,18 @@ export default function Stories() {
     loadStories();
   };
 
+  const handleDoubleTap = async (storyId: string) => {
+    const now = Date.now();
+    const DOUBLE_TAP_DELAY = 300;
+
+    if (lastTap.current[storyId] && now - lastTap.current[storyId] < DOUBLE_TAP_DELAY) {
+      // Double tap detected!
+      setDoubleTapVisible(prev => ({ ...prev, [storyId]: true }));
+      await handleLike(storyId);
+    }
+    lastTap.current[storyId] = now;
+  };
+
   const handleLike = async (storyId: string) => {
     if (!token) return;
     
@@ -70,14 +111,14 @@ export default function Stories() {
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      loadStories(); // Reload to get updated likes
+      loadStories();
     } catch (error) {
       console.error('Error liking story:', error);
     }
   };
 
-  const handleComment = async (storyId: string) => {
-    setSelectedStory(stories.find(s => s._id === storyId) || null);
+  const openCommentModal = (story: Story) => {
+    setSelectedStory(story);
     setShowCommentModal(true);
   };
 
@@ -107,15 +148,11 @@ export default function Stories() {
       );
       setSearchResults(filtered);
     } else {
-      setSearchResults([]);
+      setSearchResults(stories);
     }
   };
 
-  const handleNotificationPress = () => {
-    if (!user) {
-      // User already logged in if on this screen
-    }
-  };
+  const displayStories = showSearchModal && searchQuery ? searchResults : stories;
 
   return (
     <View style={styles.container}>
@@ -127,38 +164,38 @@ export default function Stories() {
         style={styles.header}
       >
         <Text style={styles.headerTitle}>Hikayeler</Text>
-        <View style={styles.headerButtons}>
-          <TouchableOpacity style={styles.headerButton} onPress={() => setShowSearchModal(true)}>
-            <Ionicons name="search" size={24} color="#FFF" />
-          </TouchableOpacity>
-        </View>
+        <TouchableOpacity style={styles.searchButton} onPress={() => setShowSearchModal(true)}>
+          <Ionicons name="search" size={24} color="#FFF" />
+        </TouchableOpacity>
       </LinearGradient>
 
       <ScrollView 
         style={styles.content}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
+          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#8A2BE2" />
         }
       >
         {/* Welcome Message */}
-        <View style={styles.welcomeCard}>
-          <Text style={styles.welcomeText}>
-            Hoş geldin{user ? `, ${user.username}` : ''}!
-          </Text>
-          <Text style={styles.welcomeSubtext}>
-            {stories.length > 0 
-              ? `${stories.length} hikaye bulundu` 
-              : 'Henüz hikaye yok, ilk sen paylaş!'}
-          </Text>
-        </View>
+        {!showSearchModal && (
+          <View style={styles.welcomeCard}>
+            <Text style={styles.welcomeText}>
+              Hoş geldin{user ? `, ${user.username}` : ''}!
+            </Text>
+            <Text style={styles.welcomeSubtext}>
+              {stories.length > 0 
+                ? `${stories.length} hikaye bulundu` 
+                : 'Henüz hikaye yok, ilk sen paylaş!'}
+            </Text>
+          </View>
+        )}
 
         {/* Stories List */}
         {loading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color="#8A2BE2" />
           </View>
-        ) : stories.length > 0 ? (
-          stories.map((story) => (
+        ) : displayStories.length > 0 ? (
+          displayStories.map((story) => (
             <View key={story._id} style={styles.storyCard}>
               {/* Story Header */}
               <View style={styles.storyHeader}>
@@ -173,19 +210,25 @@ export default function Stories() {
                 </Text>
               </View>
 
-              {/* Media Preview */}
-              <View style={styles.mediaContainer}>
-                <Image 
-                  source={{ uri: story.media_uri }} 
-                  style={styles.mediaImage}
-                  resizeMode="cover"
-                />
-                {story.media_type === 'video' && (
-                  <View style={styles.videoOverlay}>
-                    <Ionicons name="play-circle" size={50} color="rgba(255,255,255,0.8)" />
-                  </View>
-                )}
-              </View>
+              {/* Media Preview with Double Tap */}
+              <TouchableWithoutFeedback onPress={() => handleDoubleTap(story._id)}>
+                <View style={styles.mediaContainer}>
+                  <Image 
+                    source={{ uri: story.media_uri }} 
+                    style={styles.mediaImage}
+                    resizeMode="cover"
+                  />
+                  {story.media_type === 'video' && (
+                    <View style={styles.videoOverlay}>
+                      <Ionicons name="play-circle" size={50} color="rgba(255,255,255,0.8)" />
+                    </View>
+                  )}
+                  <DoubleTapHeart 
+                    visible={doubleTapVisible[story._id] || false}
+                    onHide={() => setDoubleTapVisible(prev => ({ ...prev, [story._id]: false }))}
+                  />
+                </View>
+              </TouchableWithoutFeedback>
 
               {/* Story Info */}
               {story.comment && (
@@ -199,14 +242,17 @@ export default function Stories() {
                   onPress={() => handleLike(story._id)}
                 >
                   <Ionicons 
-                    name={story.likes.includes(user?.email || '') ? 'heart' : 'heart-outline'} 
+                    name={story.likes.some(id => id === user?.email) ? 'heart' : 'heart-outline'} 
                     size={24} 
-                    color={story.likes.includes(user?.email || '') ? '#FF3B30' : '#333'} 
+                    color={story.likes.some(id => id === user?.email) ? '#FF3B30' : '#333'} 
                   />
                   <Text style={styles.actionText}>{story.likes.length}</Text>
                 </TouchableOpacity>
 
-                <TouchableOpacity style={styles.actionButton}>
+                <TouchableOpacity 
+                  style={styles.actionButton}
+                  onPress={() => openCommentModal(story)}
+                >
                   <Ionicons name="chatbubble-outline" size={22} color="#333" />
                   <Text style={styles.actionText}>{story.comments.length}</Text>
                 </TouchableOpacity>
@@ -216,7 +262,7 @@ export default function Stories() {
                   <Text style={styles.actionText}>Donate</Text>
                 </TouchableOpacity>
 
-                {story.budget && (
+                {story.budget && story.budget > 0 && (
                   <View style={styles.budgetBadge}>
                     <Text style={styles.budgetText}>${story.budget}</Text>
                   </View>
@@ -227,13 +273,134 @@ export default function Stories() {
         ) : (
           <View style={styles.placeholderContainer}>
             <Ionicons name="sparkles-outline" size={80} color="#8A2BE2" />
-            <Text style={styles.placeholderText}>Henüz Hikaye Yok</Text>
+            <Text style={styles.placeholderText}>
+              {showSearchModal && searchQuery ? 'Sonuç Bulunamadı' : 'Henüz Hikaye Yok'}
+            </Text>
             <Text style={styles.placeholderSubtext}>
-              Camera sekmesinden ilk hikayeni paylaş!
+              {showSearchModal && searchQuery 
+                ? 'Farklı bir arama deneyin' 
+                : 'Camera sekmesinden ilk hikayeni paylaş!'}
             </Text>
           </View>
         )}
       </ScrollView>
+
+      {/* Comment Modal */}
+      <Modal
+        visible={showCommentModal}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setShowCommentModal(false)}
+      >
+        <KeyboardAvoidingView 
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.modalContainer}
+        >
+          <TouchableWithoutFeedback onPress={() => setShowCommentModal(false)}>
+            <View style={styles.modalOverlay} />
+          </TouchableWithoutFeedback>
+          
+          <View style={styles.commentModalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Yorum Ekle</Text>
+              <TouchableOpacity onPress={() => setShowCommentModal(false)}>
+                <Ionicons name="close" size={28} color="#333" />
+              </TouchableOpacity>
+            </View>
+
+            {/* Existing Comments */}
+            <ScrollView style={styles.commentsList}>
+              {selectedStory?.comments.map((comment, index) => (
+                <View key={index} style={styles.commentItem}>
+                  <Text style={styles.commentUser}>@{comment.username}</Text>
+                  <Text style={styles.commentText}>{comment.text}</Text>
+                </View>
+              ))}
+            </ScrollView>
+
+            {/* New Comment Input */}
+            <View style={styles.commentInputContainer}>
+              <TextInput
+                style={styles.commentInput}
+                placeholder="Yorumunuzu yazın..."
+                value={commentText}
+                onChangeText={setCommentText}
+                multiline
+                placeholderTextColor="#999"
+              />
+              <TouchableOpacity style={styles.sendButton} onPress={submitComment}>
+                <Ionicons name="send" size={24} color="#8A2BE2" />
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
+      {/* Search Modal */}
+      <Modal
+        visible={showSearchModal}
+        animationType="slide"
+        transparent={false}
+        onRequestClose={() => setShowSearchModal(false)}
+      >
+        <View style={styles.searchModalContainer}>
+          <LinearGradient
+            colors={['#8A2BE2', '#4169E1']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.searchHeader}
+          >
+            <TouchableOpacity onPress={() => setShowSearchModal(false)}>
+              <Ionicons name="arrow-back" size={28} color="#FFF" />
+            </TouchableOpacity>
+            <View style={styles.searchInputContainer}>
+              <Ionicons name="search" size={20} color="#FFF" />
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Kullanıcı veya hikaye ara..."
+                value={searchQuery}
+                onChangeText={handleSearch}
+                placeholderTextColor="rgba(255,255,255,0.7)"
+                autoFocus
+              />
+            </View>
+          </LinearGradient>
+
+          <ScrollView style={styles.searchResults}>
+            {searchResults.length > 0 ? (
+              searchResults.map((story) => (
+                <TouchableOpacity 
+                  key={story._id} 
+                  style={styles.searchResultItem}
+                  onPress={() => {
+                    setShowSearchModal(false);
+                    setSearchQuery('');
+                  }}
+                >
+                  <Image 
+                    source={{ uri: story.media_uri }} 
+                    style={styles.searchThumbnail}
+                  />
+                  <View style={styles.searchResultInfo}>
+                    <Text style={styles.searchUsername}>@{story.username}</Text>
+                    {story.comment && (
+                      <Text style={styles.searchComment} numberOfLines={2}>
+                        {story.comment}
+                      </Text>
+                    )}
+                  </View>
+                  <Ionicons name="chevron-forward" size={20} color="#999" />
+                </TouchableOpacity>
+              ))
+            ) : searchQuery ? (
+              <View style={styles.noResults}>
+                <Ionicons name="search-outline" size={60} color="#CCC" />
+                <Text style={styles.noResultsText}>Sonuç bulunamadı</Text>
+              </View>
+            ) : null}
+          </ScrollView>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -256,11 +423,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#FFF',
   },
-  headerButtons: {
-    flexDirection: 'row',
-    gap: 15,
-  },
-  headerButton: {
+  searchButton: {
     padding: 8,
   },
   content: {
@@ -337,6 +500,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#000',
     justifyContent: 'center',
     alignItems: 'center',
+    position: 'relative',
   },
   mediaImage: {
     width: '100%',
@@ -346,6 +510,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  doubleTapHeart: {
+    position: 'absolute',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  heartEmoji: {
+    fontSize: 100,
   },
   storyComment: {
     padding: 15,
@@ -401,5 +573,152 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 10,
     paddingHorizontal: 40,
+  },
+  
+  // Comment Modal
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  commentModalContent: {
+    backgroundColor: '#FFF',
+    borderTopLeftRadius: 25,
+    borderTopRightRadius: 25,
+    paddingTop: 20,
+    paddingBottom: 40,
+    maxHeight: '70%',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingBottom: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0F0F0',
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  commentsList: {
+    maxHeight: 300,
+    paddingHorizontal: 20,
+    paddingTop: 15,
+  },
+  commentItem: {
+    marginBottom: 15,
+    paddingBottom: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F5F5F5',
+  },
+  commentUser: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#8A2BE2',
+    marginBottom: 5,
+  },
+  commentText: {
+    fontSize: 14,
+    color: '#333',
+    lineHeight: 20,
+  },
+  commentInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingTop: 15,
+    gap: 10,
+  },
+  commentInput: {
+    flex: 1,
+    backgroundColor: '#F5F5F5',
+    borderRadius: 20,
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+    fontSize: 14,
+    maxHeight: 100,
+  },
+  sendButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  
+  // Search Modal
+  searchModalContainer: {
+    flex: 1,
+    backgroundColor: '#F5F5F5',
+  },
+  searchHeader: {
+    paddingTop: 50,
+    paddingBottom: 15,
+    paddingHorizontal: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 15,
+  },
+  searchInputContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.3)',
+    borderRadius: 20,
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+    gap: 10,
+  },
+  searchInput: {
+    flex: 1,
+    color: '#FFF',
+    fontSize: 16,
+  },
+  searchResults: {
+    flex: 1,
+  },
+  searchResultItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFF',
+    marginHorizontal: 20,
+    marginTop: 15,
+    padding: 12,
+    borderRadius: 12,
+    gap: 12,
+  },
+  searchThumbnail: {
+    width: 60,
+    height: 60,
+    borderRadius: 8,
+    backgroundColor: '#F0F0F0',
+  },
+  searchResultInfo: {
+    flex: 1,
+  },
+  searchUsername: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 4,
+  },
+  searchComment: {
+    fontSize: 13,
+    color: '#666',
+  },
+  noResults: {
+    alignItems: 'center',
+    paddingTop: 100,
+  },
+  noResultsText: {
+    fontSize: 16,
+    color: '#999',
+    marginTop: 15,
   },
 });
