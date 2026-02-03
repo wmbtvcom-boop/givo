@@ -181,16 +181,8 @@ export default function Camera() {
   };
 
   const handleTouchMove = (evt: any) => {
-    if (isRecording) {
-      const currentY = evt.nativeEvent.pageY;
-      const deltaY = startYRef.current - currentY;
-      
-      // Zoom in/out based on vertical swipe
-      if (Math.abs(deltaY) > 50) {
-        const newZoom = zoom + (deltaY > 0 ? 0.1 : -0.1);
-        setZoom(Math.max(1, Math.min(3, newZoom)));
-      }
-    }
+    // Zoom during recording disabled to prevent errors
+    // User should set zoom before starting recording
   };
 
   const setZoomLevel = (level: number) => {
