@@ -383,6 +383,8 @@ async def get_conversations(authorization: str = Header(None)):
     
     conversations = {}
     for msg in messages:
+        # Convert ObjectId to string
+        msg['_id'] = str(msg['_id'])
         other_user = msg['to_user'] if msg['from_user'] == user_id else msg['from_user']
         if other_user not in conversations:
             conversations[other_user] = msg
