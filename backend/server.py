@@ -216,7 +216,11 @@ async def create_story(
     }
     
     result = await db.stories.insert_one(story_dict)
-    story_dict["_id"] = result.inserted_id
+    story_dict["_id"] = str(result.inserted_id)
+    
+    # Convert media_uri list to single string for response
+    if isinstance(story_dict.get('media_uri'), list):
+        story_dict['media_uri'] = story_dict['media_uri'][0] if len(story_dict['media_uri']) > 0 else ""
     
     return Story(**story_dict)
 
