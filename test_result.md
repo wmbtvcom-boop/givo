@@ -210,15 +210,12 @@ frontend:
 metadata:
   created_by: "main_agent"
   version: "1.0"
-  test_sequence: 1
+  test_sequence: 2
   run_ui: false
 
 test_plan:
   current_focus:
-    - "Story Create API"
-    - "Story Get API"  
-    - "Story Like API"
-    - "Story Comment API"
+    - "Stories Feed with Backend Integration"
   stuck_tasks:
     - "Camera with Video Recording"
   test_all: false
