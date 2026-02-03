@@ -139,6 +139,136 @@ async def forgot_password(request: ForgotPasswordRequest):
     
     # TODO: Send email with reset code
     # For now, just log it (in production, use email service)
+
+# ============================================
+# STORY ENDPOINTS
+# ============================================
+
+from models import Story, StoryCreate
+
+@api_router.post("/stories", response_model=Story)
+async def create_story(
+    story_data: StoryCreate,
+    current_user: User = Depends(lambda token: get_current_user(token, db))
+):
+    """Create a new story"""
+    # Calculate expiry date based on duration
+    duration_map = {
+        '24hr': timedelta(hours=24),
+        '1week': timedelta(weeks=1),
+        '1month': timedelta(days=30),
+        '1year': timedelta(days=365)
+    }
+    
+    expires_at = datetime.utcnow() + duration_map.get(story_data.duration, timedelta(hours=24))
+    
+    story_dict = {
+        "user_id": str(current_user.id),
+        "username": current_user.username,
+        "media_uri": story_data.media_uri,
+        "media_type": story_data.media_type,
+        "privacy": story_data.privacy,
+        "duration": story_data.duration,
+        "budget": story_data.budget,
+        "comment": story_data.comment,
+        "created_at": datetime.utcnow(),
+        "expires_at": expires_at,
+        "likes": [],
+        "comments": [],
+        "donations": [],
+        "view_once": False,
+        "viewed_by": []
+    }
+    
+    result = await db.stories.insert_one(story_dict)
+    story_dict["_id"] = result.inserted_id
+    
+    return Story(**story_dict)
+
+@api_router.get("/stories")
+async def get_stories(current_user: User = Depends(lambda token: get_current_user(token, db))):
+    """Get all stories (respecting privacy settings)"""
+    now = datetime.utcnow()
+    
+    # Get public stories and user's own stories
+    stories = await db.stories.find({
+        "$or": [
+            {"privacy": "public", "expires_at": {"$gt": now}},
+            {"user_id": str(current_user.id), "expires_at": {"$gt": now}}
+        ]
+    }).sort("created_at", -1).to_list(100)
+    
+    return [Story(**story) for story in stories]
+
+@api_router.post("/stories/{story_id}/like")
+async def like_story(story_id: str, current_user: User = Depends(lambda token: get_current_user(token, db))):
+    """Like a story"""
+    user_id = str(current_user.id)
+    
+    # Check if already liked
+    story = await db.stories.find_one({"_id": ObjectId(story_id)})
+    if not story:
+        raise HTTPException(status_code=404, detail="Story not found")
+    
+    if user_id in story.get("likes", []):
+        # Unlike
+        await db.stories.update_one(
+            {"_id": ObjectId(story_id)},
+            {"$pull": {"likes": user_id}}
+        )
+        return {"message": "Unliked"}
+    else:
+        # Like
+        await db.stories.update_one(
+            {"_id": ObjectId(story_id)},
+            {"$addToSet": {"likes": user_id}}
+        )
+        return {"message": "Liked"}
+
+@api_router.post("/stories/{story_id}/comment")
+async def comment_story(
+    story_id: str, 
+    comment_text: dict,
+    current_user: User = Depends(lambda token: get_current_user(token, db))
+):
+    """Add comment to story"""
+    comment = {
+        "user_id": str(current_user.id),
+        "username": current_user.username,
+        "text": comment_text.get("text", ""),
+        "created_at": datetime.utcnow()
+    }
+    
+    await db.stories.update_one(
+        {"_id": ObjectId(story_id)},
+        {"$push": {"comments": comment}}
+    )
+    
+    return {"message": "Comment added"}
+
+@api_router.post("/stories/{story_id}/donate")
+async def donate_to_story(
+    story_id: str,
+    donation: dict,
+    current_user: User = Depends(lambda token: get_current_user(token, db))
+):
+    """Donate to story campaign"""
+    donation_record = {
+        "user_id": str(current_user.id),
+        "username": current_user.username,
+        "amount": donation.get("amount", 0),
+        "created_at": datetime.utcnow()
+    }
+    
+    await db.stories.update_one(
+        {"_id": ObjectId(story_id)},
+        {"$push": {"donations": donation_record}}
+    )
+    
+    return {"message": "Donation successful"}
+
+from bson import ObjectId
+
     logger.info(f"Password reset code for {request.email}: {reset_code}")
     
     return {"message": "If email exists, reset code has been sent", "code": reset_code}

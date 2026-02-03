@@ -14,7 +14,7 @@ export default function Camera() {
   const [flash, setFlash] = useState<FlashMode>('off');
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
-  const [zoom, setZoom] = useState<number>(1);
+  const [zoom, setZoom] = useState<number>(0);
   const [capturedMedia, setCapturedMedia] = useState<{uri: string, type: 'photo' | 'video'} | null>(null);
   const [nightMode, setNightMode] = useState(false);
   const [hdMode, setHdMode] = useState(true);
