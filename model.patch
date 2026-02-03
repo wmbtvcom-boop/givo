@@ -1,152 +1,197 @@
+diff --git a/backend/models.py b/backend/models.py
+index 60e69ea..b16c003 100644
+--- a/backend/models.py
++++ b/backend/models.py
+@@ -70,3 +70,35 @@ class ResetCode(BaseModel):
+     code: str
+     created_at: datetime = Field(default_factory=datetime.utcnow)
+     expires_at: datetime
++
++
++class StoryCreate(BaseModel):
++    media_uri: str
++    media_type: str  # 'photo' or 'video'
++    privacy: str  # 'public', 'friends', 'private'
++    duration: str  # '24hr', '1week', '1month', '1year'
++    budget: Optional[float] = None
++    comment: Optional[str] = None
++
++class Story(BaseModel):
++    id: Optional[PyObjectId] = Field(alias="_id", default=None)
++    user_id: str
++    username: str
++    media_uri: str
++    media_type: str
++    privacy: str
++    duration: str
++    budget: Optional[float] = None
++    comment: Optional[str] = None
++    created_at: datetime = Field(default_factory=datetime.utcnow)
++    expires_at: datetime
++    likes: List[str] = []
++    comments: List[dict] = []
++    donations: List[dict] = []
++    view_once: bool = False
++    viewed_by: List[str] = []
++
++    class Config:
++        populate_by_name = True
++        arbitrary_types_allowed = True
++        json_encoders = {ObjectId: str}
 diff --git a/model.patch b/model.patch
-index d30b2a7..e69de29 100644
+index 590ecee..e69de29 100644
 --- a/model.patch
 +++ b/model.patch
-@@ -1,147 +0,0 @@
--diff --git a/backend/models.py b/backend/models.py
--index 2409b09..60e69ea 100644
----- a/backend/models.py
--+++ b/backend/models.py
--@@ -9,7 +9,7 @@ class PyObjectId(ObjectId):
--         yield cls.validate
-- 
--     @classmethod
---    def validate(cls, v):
--+    def validate(cls, v, _info=None):
--         if not ObjectId.is_valid(v):
--             raise ValueError("Invalid objectid")
--         return ObjectId(v)
--diff --git a/backend/server.py b/backend/server.py
--index 318be72..a72635f 100644
----- a/backend/server.py
--+++ b/backend/server.py
--@@ -15,7 +15,7 @@ from models import (
-- )
-- from auth import (
--     get_password_hash, verify_password, create_access_token,
---    get_current_user, ACCESS_TOKEN_EXPIRE_MINUTES
--+    get_current_user, ACCESS_TOKEN_EXPIRE_MINUTES, oauth2_scheme
-- )
-- 
-- ROOT_DIR = Path(__file__).parent
--@@ -43,6 +43,10 @@ logger = logging.getLogger(__name__)
-- # AUTH ENDPOINTS
-- # ============================================
-- 
--+# Dependency to get current user with db injected
--+async def get_current_user_dependency(token: str = Depends(oauth2_scheme)):
--+    return await get_current_user(token, db)
--+
-- @api_router.post("/auth/register", response_model=Token)
-- async def register(user_data: UserCreate):
--     """Register a new user"""
--@@ -107,7 +111,7 @@ async def login(credentials: UserLogin):
--     return {"access_token": access_token, "token_type": "bearer"}
-- 
-- @api_router.get("/auth/me", response_model=User)
---async def get_me(current_user: User = Depends(lambda token: get_current_user(token, db))):
--+async def get_me(current_user: User = Depends(get_current_user_dependency)):
--     """Get current user info"""
--     return current_user
-- 
--diff --git a/test_result.md b/test_result.md
--index 4cc8d6d..0aa1c59 100644
----- a/test_result.md
--+++ b/test_result.md
--@@ -119,54 +119,69 @@ backend:
--       - working: true
--         agent: "main"
--         comment: "JWT-based registration endpoint created with email/username/password. Returns access token. Tested successfully with curl."
--+      - working: true
--+        agent: "testing"
--+        comment: "Comprehensive testing completed. All scenarios passed: (1) Valid registration returns JWT token, (2) Duplicate email properly rejected with 400 error, (3) Duplicate username properly rejected with 400 error. Endpoint working correctly."
-- 
--   - task: "User Login API"
--     implemented: true
---    working: "NA"
--+    working: true
--     file: "/app/backend/server.py"
--     stuck_count: 0
--     priority: "high"
---    needs_retesting: true
--+    needs_retesting: false
--     status_history:
--       - working: "NA"
--         agent: "main"
--         comment: "Login endpoint created. Needs testing with valid credentials."
--+      - working: true
--+        agent: "testing"
--+        comment: "All login scenarios tested successfully: (1) Correct credentials return JWT token, (2) Wrong password returns 401 Unauthorized, (3) Non-existent email returns 401 Unauthorized. Security best practice: same error message for both cases to prevent user enumeration."
-- 
--   - task: "Get Current User API"
--     implemented: true
---    working: "NA"
--+    working: true
--     file: "/app/backend/server.py"
--     stuck_count: 0
--     priority: "high"
---    needs_retesting: true
--+    needs_retesting: false
--     status_history:
--       - working: "NA"
--         agent: "main"
--         comment: "Protected endpoint to get current user info via JWT. Needs testing."
--+      - working: true
--+        agent: "testing"
--+        comment: "JWT authentication working correctly: (1) Valid token returns user data (email, username), (2) Invalid token returns 401 Unauthorized, (3) Missing token returns 401 Unauthorized. Fixed dependency injection issue in server.py and Pydantic v2 compatibility issue in models.py PyObjectId validator."
-- 
--   - task: "Forgot Password API"
--     implemented: true
---    working: "NA"
--+    working: true
--     file: "/app/backend/server.py"
--     stuck_count: 0
--     priority: "medium"
---    needs_retesting: true
--+    needs_retesting: false
--     status_history:
--       - working: "NA"
--         agent: "main"
--         comment: "Generates 6-digit reset code. Email sending is TODO (currently logs to console). Needs testing."
--+      - working: true
--+        agent: "testing"
--+        comment: "Password reset code generation working: (1) Existing email generates 6-digit code (logged to console), (2) Non-existent email returns same success message (security best practice). Code expires in 15 minutes. Note: Email sending is TODO - currently logs to backend console."
-- 
--   - task: "Reset Password API"
--     implemented: true
---    working: "NA"
--+    working: true
--     file: "/app/backend/server.py"
--     stuck_count: 0
--     priority: "medium"
---    needs_retesting: true
--+    needs_retesting: false
--     status_history:
--       - working: "NA"
--         agent: "main"
--         comment: "Validates reset code and updates password. Needs testing."
--+      - working: true
--+        agent: "testing"
--+        comment: "Password reset flow fully functional: (1) Valid reset code successfully updates password, (2) Login with new password works, (3) Invalid reset code returns 400 error. Code expiration (15 min) not tested due to time constraint but implementation looks correct."
-- 
-- frontend:
--   - task: "Login Screen"
--@@ -280,7 +295,7 @@ frontend:
-- metadata:
--   created_by: "main_agent"
--   version: "1.0"
---  test_sequence: 0
--+  test_sequence: 1
--   run_ui: false
-- 
-- test_plan:
--@@ -296,4 +311,6 @@ test_plan:
-- 
-- agent_communication:
--   - agent: "main"
---    message: "Phase 1 implementation complete: JWT auth system (register, login, forgot password, reset password) + 5 tab navigation structure. All backend endpoints created. Frontend has login, register, forgot-password screens with gradient design matching user's requirement. Navigation includes Stories, Wallet, Camera, Chat, Profile tabs. Ready for backend testing. Frontend UI testing should wait for user permission."
--\ No newline at end of file
--+    message: "Phase 1 implementation complete: JWT auth system (register, login, forgot password, reset password) + 5 tab navigation structure. All backend endpoints created. Frontend has login, register, forgot-password screens with gradient design matching user's requirement. Navigation includes Stories, Wallet, Camera, Chat, Profile tabs. Ready for backend testing. Frontend UI testing should wait for user permission."
--+  - agent: "testing"
--+    message: "Backend authentication testing COMPLETE - All 5 endpoints working correctly. Fixed 2 issues: (1) Dependency injection for /auth/me endpoint, (2) Pydantic v2 compatibility in PyObjectId validator. All 14 test scenarios passed. Password reset codes logged to backend console (email integration TODO). Ready for frontend integration testing when user approves."
--\ No newline at end of file
+@@ -1,152 +0,0 @@
+-diff --git a/model.patch b/model.patch
+-index d30b2a7..e69de29 100644
+---- a/model.patch
+-+++ b/model.patch
+-@@ -1,147 +0,0 @@
+--diff --git a/backend/models.py b/backend/models.py
+--index 2409b09..60e69ea 100644
+----- a/backend/models.py
+--+++ b/backend/models.py
+--@@ -9,7 +9,7 @@ class PyObjectId(ObjectId):
+--         yield cls.validate
+-- 
+--     @classmethod
+---    def validate(cls, v):
+--+    def validate(cls, v, _info=None):
+--         if not ObjectId.is_valid(v):
+--             raise ValueError("Invalid objectid")
+--         return ObjectId(v)
+--diff --git a/backend/server.py b/backend/server.py
+--index 318be72..a72635f 100644
+----- a/backend/server.py
+--+++ b/backend/server.py
+--@@ -15,7 +15,7 @@ from models import (
+-- )
+-- from auth import (
+--     get_password_hash, verify_password, create_access_token,
+---    get_current_user, ACCESS_TOKEN_EXPIRE_MINUTES
+--+    get_current_user, ACCESS_TOKEN_EXPIRE_MINUTES, oauth2_scheme
+-- )
+-- 
+-- ROOT_DIR = Path(__file__).parent
+--@@ -43,6 +43,10 @@ logger = logging.getLogger(__name__)
+-- # AUTH ENDPOINTS
+-- # ============================================
+-- 
+--+# Dependency to get current user with db injected
+--+async def get_current_user_dependency(token: str = Depends(oauth2_scheme)):
+--+    return await get_current_user(token, db)
+--+
+-- @api_router.post("/auth/register", response_model=Token)
+-- async def register(user_data: UserCreate):
+--     """Register a new user"""
+--@@ -107,7 +111,7 @@ async def login(credentials: UserLogin):
+--     return {"access_token": access_token, "token_type": "bearer"}
+-- 
+-- @api_router.get("/auth/me", response_model=User)
+---async def get_me(current_user: User = Depends(lambda token: get_current_user(token, db))):
+--+async def get_me(current_user: User = Depends(get_current_user_dependency)):
+--     """Get current user info"""
+--     return current_user
+-- 
+--diff --git a/test_result.md b/test_result.md
+--index 4cc8d6d..0aa1c59 100644
+----- a/test_result.md
+--+++ b/test_result.md
+--@@ -119,54 +119,69 @@ backend:
+--       - working: true
+--         agent: "main"
+--         comment: "JWT-based registration endpoint created with email/username/password. Returns access token. Tested successfully with curl."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "Comprehensive testing completed. All scenarios passed: (1) Valid registration returns JWT token, (2) Duplicate email properly rejected with 400 error, (3) Duplicate username properly rejected with 400 error. Endpoint working correctly."
+-- 
+--   - task: "User Login API"
+--     implemented: true
+---    working: "NA"
+--+    working: true
+--     file: "/app/backend/server.py"
+--     stuck_count: 0
+--     priority: "high"
+---    needs_retesting: true
+--+    needs_retesting: false
+--     status_history:
+--       - working: "NA"
+--         agent: "main"
+--         comment: "Login endpoint created. Needs testing with valid credentials."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "All login scenarios tested successfully: (1) Correct credentials return JWT token, (2) Wrong password returns 401 Unauthorized, (3) Non-existent email returns 401 Unauthorized. Security best practice: same error message for both cases to prevent user enumeration."
+-- 
+--   - task: "Get Current User API"
+--     implemented: true
+---    working: "NA"
+--+    working: true
+--     file: "/app/backend/server.py"
+--     stuck_count: 0
+--     priority: "high"
+---    needs_retesting: true
+--+    needs_retesting: false
+--     status_history:
+--       - working: "NA"
+--         agent: "main"
+--         comment: "Protected endpoint to get current user info via JWT. Needs testing."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "JWT authentication working correctly: (1) Valid token returns user data (email, username), (2) Invalid token returns 401 Unauthorized, (3) Missing token returns 401 Unauthorized. Fixed dependency injection issue in server.py and Pydantic v2 compatibility issue in models.py PyObjectId validator."
+-- 
+--   - task: "Forgot Password API"
+--     implemented: true
+---    working: "NA"
+--+    working: true
+--     file: "/app/backend/server.py"
+--     stuck_count: 0
+--     priority: "medium"
+---    needs_retesting: true
+--+    needs_retesting: false
+--     status_history:
+--       - working: "NA"
+--         agent: "main"
+--         comment: "Generates 6-digit reset code. Email sending is TODO (currently logs to console). Needs testing."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "Password reset code generation working: (1) Existing email generates 6-digit code (logged to console), (2) Non-existent email returns same success message (security best practice). Code expires in 15 minutes. Note: Email sending is TODO - currently logs to backend console."
+-- 
+--   - task: "Reset Password API"
+--     implemented: true
+---    working: "NA"
+--+    working: true
+--     file: "/app/backend/server.py"
+--     stuck_count: 0
+--     priority: "medium"
+---    needs_retesting: true
+--+    needs_retesting: false
+--     status_history:
+--       - working: "NA"
+--         agent: "main"
+--         comment: "Validates reset code and updates password. Needs testing."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "Password reset flow fully functional: (1) Valid reset code successfully updates password, (2) Login with new password works, (3) Invalid reset code returns 400 error. Code expiration (15 min) not tested due to time constraint but implementation looks correct."
+-- 
+-- frontend:
+--   - task: "Login Screen"
+--@@ -280,7 +295,7 @@ frontend:
+-- metadata:
+--   created_by: "main_agent"
+--   version: "1.0"
+---  test_sequence: 0
+--+  test_sequence: 1
+--   run_ui: false
+-- 
+-- test_plan:
+--@@ -296,4 +311,6 @@ test_plan:
+-- 
+-- agent_communication:
+--   - agent: "main"
+---    message: "Phase 1 implementation complete: JWT auth system (register, login, forgot password, reset password) + 5 tab navigation structure. All backend endpoints created. Frontend has login, register, forgot-password screens with gradient design matching user's requirement. Navigation includes Stories, Wallet, Camera, Chat, Profile tabs. Ready for backend testing. Frontend UI testing should wait for user permission."
+--\ No newline at end of file
+--+    message: "Phase 1 implementation complete: JWT auth system (register, login, forgot password, reset password) + 5 tab navigation structure. All backend endpoints created. Frontend has login, register, forgot-password screens with gradient design matching user's requirement. Navigation includes Stories, Wallet, Camera, Chat, Profile tabs. Ready for backend testing. Frontend UI testing should wait for user permission."
+--+  - agent: "testing"
+--+    message: "Backend authentication testing COMPLETE - All 5 endpoints working correctly. Fixed 2 issues: (1) Dependency injection for /auth/me endpoint, (2) Pydantic v2 compatibility in PyObjectId validator. All 14 test scenarios passed. Password reset codes logged to backend console (email integration TODO). Ready for frontend integration testing when user approves."
+--\ No newline at end of file
