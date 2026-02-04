@@ -369,6 +369,7 @@ export default function Stories() {
   const [showUserProfileModal, setShowUserProfileModal] = useState(false);
   const [selectedStory, setSelectedStory] = useState<Story | null>(null);
   const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [friendshipStatus, setFriendshipStatus] = useState<string>('');
   const [commentText, setCommentText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const lastTap = useRef<{[key: string]: number}>({});
