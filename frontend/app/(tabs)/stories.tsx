@@ -279,26 +279,34 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
         </TouchableOpacity>
       </View>
 
-      {/* Full Screen Image Modal with Zoom */}
-      <Modal visible={showImageModal} transparent={true} animationType="fade">
+      {/* Full Screen Image Modal with Double-Tap Zoom & Swipe */}
+      <Modal visible={showImageModal} transparent={true} animationType="fade" onRequestClose={closeImagePreview}>
         <View style={{flex: 1, backgroundColor: '#000'}}>
           <TouchableOpacity 
-            style={{position: 'absolute', top: 50, right: 20, zIndex: 10, backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 25, padding: 12}}
+            style={{position: 'absolute', top: 50, right: 20, zIndex: 100, backgroundColor: 'rgba(0,0,0,0.8)', borderRadius: 25, padding: 12}}
             onPress={closeImagePreview}
           >
             <Ionicons name="close" size={32} color="#FFF" />
           </TouchableOpacity>
           
+          {/* Zoom Instructions */}
+          <View style={{position: 'absolute', top: 50, left: 20, zIndex: 100, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 15, paddingHorizontal: 15, paddingVertical: 8}}>
+            <Text style={{color: '#FFF', fontSize: 12}}>
+              {imageScale === 1 ? 'Çift tıkla = Zoom' : 'Zoom: 2x'}
+            </Text>
+          </View>
+          
           {imageOnlyArray.length > 0 && (
             <ScrollView 
               horizontal 
-              pagingEnabled 
-              showsHorizontalScrollIndicator={false}
-              initialScrollIndex={modalImageIndex}
+              pagingEnabled={imageScale === 1}
               scrollEnabled={imageScale === 1}
+              showsHorizontalScrollIndicator={false}
               onMomentumScrollEnd={(e) => {
-                const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
-                setModalImageIndex(index);
+                if (imageScale === 1) {
+                  const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+                  setModalImageIndex(index);
+                }
               }}
               style={{flex: 1}}
             >
@@ -309,7 +317,7 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
                       source={{ uri }} 
                       style={{
                         width: SCREEN_WIDTH * imageScale, 
-                        height: '100%',
+                        height: '80%',
                         transform: [{ scale: imageScale }]
                       }} 
                       resizeMode="contain" 
@@ -321,16 +329,10 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
           )}
           
           {imageOnlyArray.length > 1 && (
-            <View style={{position: 'absolute', bottom: 50, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.7)', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20}}>
+            <View style={{position: 'absolute', bottom: 50, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.8)', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20}}>
               <Text style={{color: '#FFF', fontSize: 16, fontWeight: '600'}}>
                 {modalImageIndex + 1}/{imageOnlyArray.length}
               </Text>
-            </View>
-          )}
-          
-          {imageScale > 1 && (
-            <View style={{position: 'absolute', top: 50, left: 20, backgroundColor: 'rgba(0,0,0,0.7)', paddingHorizontal: 15, paddingVertical: 8, borderRadius: 15}}>
-              <Text style={{color: '#FFF', fontSize: 14}}>Zoom: {imageScale}x</Text>
             </View>
           )}
         </View>
