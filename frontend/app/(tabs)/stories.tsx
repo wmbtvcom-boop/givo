@@ -100,11 +100,14 @@ const StoryCard = ({ story, user, onLike, onComment }: any) => {
       <View style={styles.mediaContainer}>
         {mediaArray.length > 1 ? (
           <ScrollView 
+            ref={scrollViewRef}
             horizontal 
             pagingEnabled 
             showsHorizontalScrollIndicator={false}
+            onScroll={() => pauseAllVideos()}
+            scrollEventThrottle={16}
             onMomentumScrollEnd={(e) => {
-              const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+              const index = Math.round(e.nativeEvent.contentOffset.x / (SCREEN_WIDTH - 40));
               setCurrentMediaIndex(index);
             }}
             style={{width: '100%', height: '100%'}}
@@ -112,9 +115,9 @@ const StoryCard = ({ story, user, onLike, onComment }: any) => {
             {mediaArray.map((uri: string, idx: number) => {
               const isVideo = uri.includes('.mp4') || uri.includes('.mov') || uri.includes('video');
               return (
-                <View key={idx} style={{width: SCREEN_WIDTH - 40}}>
+                <View key={idx} style={{width: SCREEN_WIDTH - 40, height: 300}}>
                   <TouchableWithoutFeedback onPress={() => isVideo ? handleDoubleTap() : openImagePreview(idx)}>
-                    <View style={{width: '100%', height: 300}}>
+                    <View style={{width: '100%', height: '100%'}}>
                       {isVideo ? (
                         <Video
                           ref={(ref) => { if (ref) videoRefs.current[idx] = ref; }}
