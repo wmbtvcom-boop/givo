@@ -209,41 +209,47 @@ const StoryCard = ({ story, user, onLike, onComment }: any) => {
         </TouchableOpacity>
       </View>
 
-      {/* Full Screen Image Modal */}
+      {/* Full Screen Image Modal with Zoom */}
       <Modal visible={showImageModal} transparent={true} animationType="fade">
         <View style={{flex: 1, backgroundColor: '#000'}}>
           <TouchableOpacity 
-            style={{position: 'absolute', top: 50, right: 20, zIndex: 10, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 20, padding: 10}}
+            style={{position: 'absolute', top: 50, right: 20, zIndex: 10, backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 25, padding: 12}}
             onPress={closeImagePreview}
           >
             <Ionicons name="close" size={32} color="#FFF" />
           </TouchableOpacity>
           
-          <ScrollView 
-            horizontal 
-            pagingEnabled 
-            showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={(e) => {
-              const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
-              setModalImageIndex(index);
-            }}
-          >
-            {mediaArray.filter((uri: string) => !uri.includes('.mp4') && !uri.includes('.mov') && !uri.includes('video')).map((uri: string, idx: number) => (
-              <View key={idx} style={{width: SCREEN_WIDTH, height: '100%', justifyContent: 'center', alignItems: 'center'}}>
-                <Image 
-                  source={{ uri }} 
-                  style={{width: SCREEN_WIDTH, height: '100%'}} 
-                  resizeMode="contain" 
-                />
-              </View>
-            ))}
-          </ScrollView>
+          {imageOnlyArray.length > 0 && (
+            <ScrollView 
+              horizontal 
+              pagingEnabled 
+              showsHorizontalScrollIndicator={false}
+              initialScrollIndex={modalImageIndex}
+              onMomentumScrollEnd={(e) => {
+                const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+                setModalImageIndex(index);
+              }}
+              style={{flex: 1}}
+            >
+              {imageOnlyArray.map((uri: string, idx: number) => (
+                <View key={idx} style={{width: SCREEN_WIDTH, height: '100%', justifyContent: 'center', alignItems: 'center'}}>
+                  <Image 
+                    source={{ uri }} 
+                    style={{width: SCREEN_WIDTH, height: '100%'}} 
+                    resizeMode="contain" 
+                  />
+                </View>
+              ))}
+            </ScrollView>
+          )}
           
-          <View style={{position: 'absolute', bottom: 50, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 15, paddingVertical: 8, borderRadius: 15}}>
-            <Text style={{color: '#FFF', fontSize: 14, fontWeight: '600'}}>
-              {modalImageIndex + 1}/{mediaArray.filter((uri: string) => !uri.includes('video')).length}
-            </Text>
-          </View>
+          {imageOnlyArray.length > 1 && (
+            <View style={{position: 'absolute', bottom: 50, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.7)', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20}}>
+              <Text style={{color: '#FFF', fontSize: 16, fontWeight: '600'}}>
+                {modalImageIndex + 1}/{imageOnlyArray.length}
+              </Text>
+            </View>
+          )}
         </View>
       </Modal>
     </View>
