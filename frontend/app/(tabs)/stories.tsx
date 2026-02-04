@@ -33,14 +33,13 @@ interface Story {
 const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, registerVideoRef }: any) => {
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
   const [showImageModal, setShowImageModal] = useState(false);
-  const [modalImageIndex, setModalImageIndex] = useState(0);
+  const [modalMediaIndex, setModalMediaIndex] = useState(0);
   const [showMenu, setShowMenu] = useState(false);
-  const [imageScale, setImageScale] = useState(1);
+  const scale = useSharedValue(1);
   const mediaArray = Array.isArray(story.media_uri) ? story.media_uri : [story.media_uri];
   const lastTap = useRef<number>(0);
   const videoRefs = useRef<any[]>([]);
-  const scrollViewRef = useRef<any>(null);
-  const lastImageTap = useRef<number>(0);
+  const modalVideoRef = useRef<any>(null);
 
   // Pause all videos when component is not visible
   const pauseAllVideos = () => {
@@ -49,6 +48,9 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
         ref.pauseAsync().catch(() => {});
       }
     });
+    if (modalVideoRef.current) {
+      modalVideoRef.current.pauseAsync().catch(() => {});
+    }
   };
 
   // Stop all videos when component unmounts
@@ -59,6 +61,9 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
           ref.stopAsync().catch(() => {});
         }
       });
+      if (modalVideoRef.current) {
+        modalVideoRef.current.stopAsync().catch(() => {});
+      }
     };
   }, []);
 
@@ -70,30 +75,37 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
     lastTap.current = now;
   };
 
-  const handleImageDoubleTap = () => {
-    const now = Date.now();
-    if (lastImageTap.current && now - lastImageTap.current < 300) {
-      // Double tap to zoom
-      setImageScale(imageScale === 1 ? 2 : 1);
-    }
-    lastImageTap.current = now;
-  };
-
-  const openImagePreview = (index: number) => {
+  const openMediaPreview = (index: number) => {
     pauseAllVideos();
-    const imageOnlyArray = mediaArray.filter((uri: string) => !uri.includes('.mp4') && !uri.includes('.mov') && !uri.includes('video'));
-    const imageIndex = imageOnlyArray.findIndex((uri: string) => uri === mediaArray[index]);
-    setModalImageIndex(imageIndex >= 0 ? imageIndex : 0);
-    setImageScale(1);
+    setModalMediaIndex(index);
+    scale.value = 1;
     setShowImageModal(true);
   };
 
-  const closeImagePreview = () => {
+  const closeMediaPreview = () => {
+    if (modalVideoRef.current) {
+      modalVideoRef.current.stopAsync().catch(() => {});
+    }
+    scale.value = 1;
     setShowImageModal(false);
-    setImageScale(1);
   };
 
-  const imageOnlyArray = mediaArray.filter((uri: string) => !uri.includes('.mp4') && !uri.includes('.mov') && !uri.includes('video'));
+  const pinchHandler = useAnimatedGestureHandler({
+    onActive: (event) => {
+      scale.value = Math.max(1, Math.min(event.scale, 4));
+    },
+    onEnd: () => {
+      if (scale.value < 1.5) {
+        scale.value = withSpring(1);
+      }
+    },
+  });
+
+  const animatedStyle = useAnimatedStyle(() => {
+    return {
+      transform: [{ scale: scale.value }],
+    };
+  });
 
   return (
     <View style={styles.storyCard}>
