@@ -287,7 +287,7 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
         </TouchableOpacity>
       </View>
 
-      {/* Full Screen Media Modal with Pinch-to-Zoom */}
+      {/* Full Screen Media Modal with Pinch-to-Zoom & Video */}
       <Modal visible={showImageModal} transparent={true} animationType="fade" onRequestClose={closeMediaPreview}>
         <GestureHandlerRootView style={{flex: 1, backgroundColor: '#000'}}>
           <TouchableOpacity 
@@ -296,6 +296,12 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
           >
             <Ionicons name="close" size={32} color="#FFF" />
           </TouchableOpacity>
+          
+          <View style={{position: 'absolute', top: 50, left: 20, zIndex: 100, backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 15, paddingHorizontal: 15, paddingVertical: 8}}>
+            <Text style={{color: '#FFF', fontSize: 12, fontWeight: '500'}}>
+              İki parmakla zoom yapın
+            </Text>
+          </View>
           
           <ScrollView 
             horizontal 
