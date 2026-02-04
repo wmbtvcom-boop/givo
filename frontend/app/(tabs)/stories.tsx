@@ -28,7 +28,7 @@ interface Story {
 }
 
 // Story Card Component - separate to manage its own state
-const StoryCard = ({ story, user, onLike, onComment }: any) => {
+const StoryCard = ({ story, user, onLike, onComment, allVideoRefs }: any) => {
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
   const [showImageModal, setShowImageModal] = useState(false);
   const [modalImageIndex, setModalImageIndex] = useState(0);
