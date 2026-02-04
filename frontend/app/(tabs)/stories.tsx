@@ -76,7 +76,6 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
   const openMediaPreview = (index: number) => {
     pauseAllVideos();
     setModalMediaIndex(index);
-    scale.value = 1;
     setShowImageModal(true);
   };
 
@@ -84,26 +83,8 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
     if (modalVideoRef.current) {
       modalVideoRef.current.stopAsync().catch(() => {});
     }
-    scale.value = 1;
     setShowImageModal(false);
   };
-
-  const pinchHandler = useAnimatedGestureHandler({
-    onActive: (event) => {
-      scale.value = Math.max(1, Math.min(event.scale, 4));
-    },
-    onEnd: () => {
-      if (scale.value < 1.5) {
-        scale.value = withSpring(1);
-      }
-    },
-  });
-
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ scale: scale.value }],
-    };
-  });
 
   return (
     <View style={styles.storyCard}>
