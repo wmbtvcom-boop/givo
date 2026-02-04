@@ -402,6 +402,25 @@ export default function Stories() {
     }
   }, [showCommentModal, showSearchModal, showUserProfileModal]);
 
+  // Load friendship status when user profile opens
+  useEffect(() => {
+    if (selectedUser && token) {
+      loadFriendshipStatus();
+    }
+  }, [selectedUser]);
+
+  const loadFriendshipStatus = async () => {
+    if (!token || !selectedUser?.user_id) return;
+    try {
+      const response = await axios.get(`${BACKEND_URL}/api/friends/status/${selectedUser.user_id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setFriendshipStatus(response.data.status);
+    } catch (error) {
+      console.error('Error loading friendship status:', error);
+    }
+  };
+
   const pauseAllVideos = () => {
     allVideoRefs.current.forEach(ref => {
       if (ref) {
