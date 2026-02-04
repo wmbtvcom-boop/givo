@@ -448,6 +448,219 @@ async def send_message(message_data: dict, authorization: str = Header(None)):
     return {"message": "Message sent"}
 
 
+# ============================================
+# FRIEND ENDPOINTS
+# ============================================
+
+@api_router.post("/friends/request")
+async def send_friend_request(request_data: dict, authorization: str = Header(None)):
+    """Send friend request (Love)"""
+    current_user = await get_current_user(authorization, db)
+    to_user_id = request_data.get("to_user")
+    
+    # Get to_user info
+    to_user = await db.users.find_one({"email": to_user_id})
+    if not to_user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Check if already friends
+    user1, user2 = sorted([str(current_user.id), to_user_id])
+    friendship = await db.friendships.find_one({"user1": user1, "user2": user2})
+    if friendship:
+        raise HTTPException(status_code=400, detail="Already friends")
+    
+    # Check if request already exists
+    existing_request = await db.friend_requests.find_one({
+        "from_user": str(current_user.id),
+        "to_user": to_user_id,
+        "status": "pending"
+    })
+    if existing_request:
+        raise HTTPException(status_code=400, detail="Friend request already sent")
+    
+    # Check if there's a reverse request (they sent you a request)
+    reverse_request = await db.friend_requests.find_one({
+        "from_user": to_user_id,
+        "to_user": str(current_user.id),
+        "status": "pending"
+    })
+    if reverse_request:
+        # Auto-accept if they sent you a request
+        await db.friend_requests.update_one(
+            {"_id": reverse_request["_id"]},
+            {"$set": {"status": "accepted"}}
+        )
+        
+        # Create friendship
+        friendship_data = {
+            "user1": user1,
+            "user2": user2,
+            "user1_username": current_user.username if user1 == str(current_user.id) else to_user["username"],
+            "user2_username": to_user["username"] if user2 == to_user_id else current_user.username,
+            "created_at": datetime.utcnow()
+        }
+        await db.friendships.insert_one(friendship_data)
+        
+        return {"message": "Became friends!", "status": "accepted"}
+    
+    # Create new request
+    friend_request = {
+        "from_user": str(current_user.id),
+        "from_username": current_user.username,
+        "to_user": to_user_id,
+        "to_username": to_user["username"],
+        "status": "pending",
+        "created_at": datetime.utcnow()
+    }
+    
+    await db.friend_requests.insert_one(friend_request)
+    
+    return {"message": "Friend request sent"}
+
+@api_router.post("/friends/accept/{request_id}")
+async def accept_friend_request(request_id: str, authorization: str = Header(None)):
+    """Accept friend request"""
+    current_user = await get_current_user(authorization, db)
+    
+    # Find request
+    friend_request = await db.friend_requests.find_one({
+        "_id": ObjectId(request_id),
+        "to_user": str(current_user.id),
+        "status": "pending"
+    })
+    
+    if not friend_request:
+        raise HTTPException(status_code=404, detail="Friend request not found")
+    
+    # Update request status
+    await db.friend_requests.update_one(
+        {"_id": ObjectId(request_id)},
+        {"$set": {"status": "accepted"}}
+    )
+    
+    # Create friendship
+    user1, user2 = sorted([friend_request["from_user"], str(current_user.id)])
+    friendship_data = {
+        "user1": user1,
+        "user2": user2,
+        "user1_username": friend_request["from_username"] if user1 == friend_request["from_user"] else current_user.username,
+        "user2_username": current_user.username if user2 == str(current_user.id) else friend_request["from_username"],
+        "created_at": datetime.utcnow()
+    }
+    await db.friendships.insert_one(friendship_data)
+    
+    return {"message": "Friend request accepted"}
+
+@api_router.post("/friends/reject/{request_id}")
+async def reject_friend_request(request_id: str, authorization: str = Header(None)):
+    """Reject friend request"""
+    current_user = await get_current_user(authorization, db)
+    
+    # Update request status
+    result = await db.friend_requests.update_one(
+        {
+            "_id": ObjectId(request_id),
+            "to_user": str(current_user.id),
+            "status": "pending"
+        },
+        {"$set": {"status": "rejected"}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Friend request not found")
+    
+    return {"message": "Friend request rejected"}
+
+@api_router.delete("/friends/remove/{friend_id}")
+async def remove_friend(friend_id: str, authorization: str = Header(None)):
+    """Remove friend (Unlove)"""
+    current_user = await get_current_user(authorization, db)
+    
+    user1, user2 = sorted([str(current_user.id), friend_id])
+    
+    result = await db.friendships.delete_one({"user1": user1, "user2": user2})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Friendship not found")
+    
+    return {"message": "Friend removed"}
+
+@api_router.get("/friends/list")
+async def get_friends(authorization: str = Header(None)):
+    """Get all friends"""
+    current_user = await get_current_user(authorization, db)
+    user_id = str(current_user.id)
+    
+    # Find all friendships
+    friendships = await db.friendships.find({
+        "$or": [{"user1": user_id}, {"user2": user_id}]
+    }).to_list(1000)
+    
+    friends = []
+    for friendship in friendships:
+        friendship['_id'] = str(friendship['_id'])
+        friend_id = friendship['user2'] if friendship['user1'] == user_id else friendship['user1']
+        friend_username = friendship['user2_username'] if friendship['user1'] == user_id else friendship['user1_username']
+        
+        friends.append({
+            "user_id": friend_id,
+            "username": friend_username,
+            "since": friendship['created_at']
+        })
+    
+    return friends
+
+@api_router.get("/friends/requests")
+async def get_friend_requests(authorization: str = Header(None)):
+    """Get pending friend requests"""
+    current_user = await get_current_user(authorization, db)
+    
+    # Get requests sent to me
+    requests = await db.friend_requests.find({
+        "to_user": str(current_user.id),
+        "status": "pending"
+    }).to_list(100)
+    
+    for req in requests:
+        req['_id'] = str(req['_id'])
+    
+    return requests
+
+@api_router.get("/friends/status/{user_id}")
+async def get_friendship_status(user_id: str, authorization: str = Header(None)):
+    """Check friendship status with a user"""
+    current_user = await get_current_user(authorization, db)
+    
+    # Check if friends
+    user1, user2 = sorted([str(current_user.id), user_id])
+    friendship = await db.friendships.find_one({"user1": user1, "user2": user2})
+    
+    if friendship:
+        return {"status": "friends"}
+    
+    # Check if request sent by me
+    my_request = await db.friend_requests.find_one({
+        "from_user": str(current_user.id),
+        "to_user": user_id,
+        "status": "pending"
+    })
+    
+    if my_request:
+        return {"status": "request_sent"}
+    
+    # Check if request sent to me
+    their_request = await db.friend_requests.find_one({
+        "from_user": user_id,
+        "to_user": str(current_user.id),
+        "status": "pending"
+    })
+    
+    if their_request:
+        return {"status": "request_received", "request_id": str(their_request["_id"])}
+    
+    return {"status": "not_friends"}
+
+
 
 # Include the router in the main app
 app.include_router(api_router)
