@@ -474,26 +474,29 @@ async def send_message(message_data: dict, authorization: str = Header(None)):
 
 @api_router.post("/friends/request")
 async def send_friend_request(request_data: dict, authorization: str = Header(None)):
-    """Send friend request (Love)"""
+    """Send friend request (Love) - Accepts both ObjectId and email"""
     current_user = await get_current_user(authorization, db)
-    to_user_id = request_data.get("to_user")
+    to_user_id_or_email = request_data.get("to_user")
     
     # Try to find user by ObjectId first, then by email
     to_user = None
-    if ObjectId.is_valid(to_user_id):
-        to_user = await db.users.find_one({"_id": ObjectId(to_user_id)})
+    if ObjectId.is_valid(to_user_id_or_email):
+        to_user = await db.users.find_one({"_id": ObjectId(to_user_id_or_email)})
     if not to_user:
-        to_user = await db.users.find_one({"email": to_user_id})
+        to_user = await db.users.find_one({"email": to_user_id_or_email})
     
     if not to_user:
         raise HTTPException(status_code=404, detail="User not found")
     
+    to_user_id = str(to_user["_id"])
     to_user_email = to_user["email"]
     
-    to_user_id = str(to_user["_id"])
+    # Check if trying to add yourself
+    if to_user_id == str(current_user.id):
+        raise HTTPException(status_code=400, detail="Cannot send friend request to yourself")
     
-    # Check if already friends
-    user1, user2 = sorted([str(current_user.id), to_user_email])
+    # Check if already friends (use user IDs not emails)
+    user1, user2 = sorted([str(current_user.id), to_user_id])
     friendship = await db.friendships.find_one({"user1": user1, "user2": user2})
     if friendship:
         raise HTTPException(status_code=400, detail="Already friends")
@@ -546,7 +549,7 @@ async def send_friend_request(request_data: dict, authorization: str = Header(No
     
     # Send push notification
     await send_push_notification(
-        to_user_id,
+        to_user_email,
         "Yeni Arkadaşlık İsteği! 💜",
         f"@{current_user.username} seni arkadaş olarak eklemek istiyor",
         {"type": "friend_request", "from_user": str(current_user.id), "from_username": current_user.username}
