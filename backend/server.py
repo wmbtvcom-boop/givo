@@ -493,7 +493,7 @@ async def send_friend_request(request_data: dict, authorization: str = Header(No
     to_user_id = str(to_user["_id"])
     
     # Check if already friends
-    user1, user2 = sorted([str(current_user.id), to_user_id])
+    user1, user2 = sorted([str(current_user.id), to_user_email])
     friendship = await db.friendships.find_one({"user1": user1, "user2": user2})
     if friendship:
         raise HTTPException(status_code=400, detail="Already friends")
