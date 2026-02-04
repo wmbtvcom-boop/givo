@@ -352,7 +352,9 @@ export default function Stories() {
   const [refreshing, setRefreshing] = useState(false);
   const [showCommentModal, setShowCommentModal] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
+  const [showUserProfileModal, setShowUserProfileModal] = useState(false);
   const [selectedStory, setSelectedStory] = useState<Story | null>(null);
+  const [selectedUser, setSelectedUser] = useState<any>(null);
   const [commentText, setCommentText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const lastTap = useRef<{[key: string]: number}>({});
