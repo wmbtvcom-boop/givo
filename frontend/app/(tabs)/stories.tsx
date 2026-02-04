@@ -101,21 +101,22 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, onUserProfile, al
   return (
     <View style={styles.storyCard}>
       <View style={styles.storyHeader}>
-        <View style={styles.userInfo}>
+        <TouchableOpacity 
+          style={styles.userInfo}
+          onPress={() => onUserProfile && onUserProfile({ user_id: story.user_id, username: story.username })}
+        >
           <View style={styles.avatar}>
             <Ionicons name="person" size={20} color="#8A2BE2" />
           </View>
           <View>
-            <TouchableOpacity onPress={() => onUserProfile && onUserProfile(story)}>
-              <Text style={styles.username}>@{story.username}</Text>
-            </TouchableOpacity>
+            <Text style={styles.username}>@{story.username}</Text>
             {mediaArray.length > 1 && (
               <Text style={{fontSize: 11, color: '#999'}}>
                 {mediaArray.length} medya
               </Text>
             )}
           </View>
-        </View>
+        </TouchableOpacity>
         
         {/* 3 Dots Menu */}
         <TouchableOpacity onPress={() => setShowMenu(!showMenu)}>
