@@ -361,13 +361,23 @@ function PostRecordingScreen({ media, onDiscard }: { media: {uri: string, type: 
 
     setPublishing(true);
     try {
-      // Publish first media only (for now)
-      const firstMedia = media[0];
+      // Publish all media as a single story
+      const mediaUris = media.map(m => m.uri);
+      const hasVideo = media.some(m => m.type === 'video');
+      const hasPhoto = media.some(m => m.type === 'photo');
+      
+      let mediaType = 'photo';
+      if (hasVideo && hasPhoto) {
+        mediaType = 'mixed';
+      } else if (hasVideo) {
+        mediaType = 'video';
+      }
+      
       await axios.post(
         `${BACKEND_URL}/api/stories`,
         {
-          media_uri: firstMedia.uri,
-          media_type: firstMedia.type,
+          media_uri: mediaUris,  // Send all media URIs as array
+          media_type: mediaType,
           privacy: privacy,
           duration: duration,
           budget: parseFloat(budget) || 0,
@@ -380,7 +390,7 @@ function PostRecordingScreen({ media, onDiscard }: { media: {uri: string, type: 
         }
       );
 
-      Alert.alert('Başarılı!', 'Hikaye yayınlandı!', [
+      Alert.alert('Başarılı!', `${media.length} medya ile hikaye yayınlandı!`, [
         { 
           text: 'Tamam', 
           onPress: () => {
