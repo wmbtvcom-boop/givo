@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Keyboa
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLocalSearchParams } from 'expo-router';
 import axios from 'axios';
 import Constants from 'expo-constants';
 
@@ -10,6 +11,7 @@ const BACKEND_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || proc
 
 export default function Chat() {
   const { user, token } = useAuth();
+  const params = useLocalSearchParams();
   const [conversations, setConversations] = useState<any[]>([]);
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [messages, setMessages] = useState<any[]>([]);
@@ -20,6 +22,17 @@ export default function Chat() {
       loadConversations();
     }
   }, [user, token]);
+
+  // Auto-open conversation if params provided
+  useEffect(() => {
+    if (params.userId && params.username) {
+      setSelectedUser({
+        from_user: params.userId as string,
+        to_user: user?.email,
+        username: params.username as string
+      });
+    }
+  }, [params]);
 
   useEffect(() => {
     let interval: any;
