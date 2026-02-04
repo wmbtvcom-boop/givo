@@ -187,3 +187,21 @@ class Notification(BaseModel):
         arbitrary_types_allowed = True
         json_encoders = {ObjectId: str}
 
+class Favorite(BaseModel):
+    id: Optional[PyObjectId] = Field(alias="_id", default=None)
+    user_id: str
+    story_id: str
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+    class Config:
+        populate_by_name = True
+        arbitrary_types_allowed = True
+        json_encoders = {ObjectId: str}
+
+class UserSettings(BaseModel):
+    user_id: str
+    account_private: bool = False
+    notifications_enabled: bool = True
+    two_factor_enabled: bool = False
+    two_factor_secret: Optional[str] = None
+
