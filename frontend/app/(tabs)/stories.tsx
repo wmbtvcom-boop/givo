@@ -265,7 +265,7 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
         </TouchableOpacity>
       </View>
 
-      {/* Full Screen Media Modal */}
+      {/* Full Screen Media Modal - Simple Viewer */}
       <Modal visible={showMediaModal} transparent={true} animationType="fade" onRequestClose={closeMediaPreview}>
         <View style={{flex: 1, backgroundColor: '#000'}}>
           <TouchableOpacity 
@@ -275,49 +275,45 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
             <Ionicons name="close" size={32} color="#FFF" />
           </TouchableOpacity>
           
-          <ScrollView 
-            horizontal 
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={(e) => {
-              const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
-              setModalMediaIndex(index);
-              if (modalVideoRef.current) {
-                modalVideoRef.current.pauseAsync().catch(() => {});
-              }
-            }}
-            style={{flex: 1}}
-          >
-            {mediaArray.map((uri: string, idx: number) => {
-              const isVideo = uri.includes('.mp4') || uri.includes('.mov') || uri.includes('video');
-              return (
-                <View key={idx} style={{width: SCREEN_WIDTH, height: '100%', justifyContent: 'center', alignItems: 'center'}}>
-                  {isVideo ? (
-                    <Video
-                      ref={(ref) => { 
-                        if (ref && idx === modalMediaIndex) {
-                          modalVideoRef.current = ref;
-                        }
-                      }}
-                      source={{ uri }}
-                      style={{width: SCREEN_WIDTH, height: '80%'}}
-                      useNativeControls
-                      resizeMode="contain"
-                      shouldPlay={idx === modalMediaIndex}
-                    />
-                  ) : (
-                    <View style={{width: SCREEN_WIDTH, height: '80%', justifyContent: 'center', alignItems: 'center'}}>
+          {mediaArray.length > 0 && (
+            <ScrollView 
+              horizontal 
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              onMomentumScrollEnd={(e) => {
+                const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+                setModalMediaIndex(index);
+                if (modalVideoRef.current) {
+                  modalVideoRef.current.pauseAsync().catch(() => {});
+                }
+              }}
+              style={{flex: 1}}
+            >
+              {mediaArray.map((uri: string, idx: number) => {
+                const isVideo = uri.includes('.mp4') || uri.includes('.mov') || uri.includes('video');
+                return (
+                  <View key={idx} style={{width: SCREEN_WIDTH, height: '100%', justifyContent: 'center', alignItems: 'center'}}>
+                    {isVideo ? (
+                      <Video
+                        ref={modalVideoRef}
+                        source={{ uri }}
+                        style={{width: SCREEN_WIDTH, height: '70%'}}
+                        useNativeControls
+                        resizeMode="contain"
+                        shouldPlay={idx === modalMediaIndex}
+                      />
+                    ) : (
                       <Image 
                         source={{ uri }} 
-                        style={{width: '100%', height: '100%'}} 
+                        style={{width: SCREEN_WIDTH, height: '80%'}} 
                         resizeMode="contain" 
                       />
-                    </View>
-                  )}
-                </View>
-              );
-            })}
-          </ScrollView>
+                    )}
+                  </View>
+                );
+              })}
+            </ScrollView>
+          )}
           
           {mediaArray.length > 1 && (
             <View style={{position: 'absolute', bottom: 50, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.8)', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20}}>
