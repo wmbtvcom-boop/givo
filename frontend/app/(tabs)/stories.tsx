@@ -146,9 +146,9 @@ export default function Stories() {
     ? stories.filter(s => s.username.toLowerCase().includes(searchQuery.toLowerCase()))
     : stories;
 
-  // Separate short-term stories (24hr, 48hr) for circles
-  const shortStories = stories.filter(s => s.duration === '24hr' || s.duration === '48hr');
-  const longStories = stories.filter(s => s.duration !== '24hr' && s.duration !== '48hr');
+  // Separate short-term stories (24hr) for circles - others go to feed
+  const shortStories = stories.filter(s => s.duration === '24hr');
+  const longStories = stories; // Show all stories in feed
 
   // Group short stories by user for circles
   const userStories = shortStories.reduce((acc: any, story) => {
