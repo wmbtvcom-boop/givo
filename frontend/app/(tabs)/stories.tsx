@@ -230,6 +230,9 @@ export default function Stories() {
                   {story.user_id === user?.email ? (
 
 
+        </View>
+      </Modal>
+
       {/* Story Viewer */}
       <StoryViewerModal 
         visible={showStoryViewer}
