@@ -88,13 +88,15 @@ export default function Chat() {
   };
 
   if (selectedUser) {
+    const otherUsername = selectedUser.username || `User ${(selectedUser.from_user === user?.email ? selectedUser.to_user : selectedUser.from_user).slice(0, 8)}`;
+    
     return (
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
         <LinearGradient colors={['#8A2BE2', '#4169E1']} style={styles.header}>
           <TouchableOpacity onPress={() => setSelectedUser(null)}>
             <Ionicons name="arrow-back" size={24} color="#FFF" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Chat</Text>
+          <Text style={styles.headerTitle}>@{otherUsername}</Text>
           <View style={{width: 24}} />
         </LinearGradient>
 
