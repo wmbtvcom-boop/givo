@@ -695,44 +695,46 @@ export default function Stories() {
 
       {/* User Profile Modal */}
       <Modal visible={showUserProfileModal} animationType="slide" transparent={true}>
-        <TouchableWithoutFeedback onPress={() => setShowUserProfileModal(false)}>
-          <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center'}}>
-            <TouchableWithoutFeedback>
-              <View style={{backgroundColor: '#FFF', borderRadius: 20, padding: 30, width: '85%', alignItems: 'center'}}>
-                <View style={{width: 80, height: 80, borderRadius: 40, backgroundColor: '#F0F0F0', justifyContent: 'center', alignItems: 'center', marginBottom: 15}}>
-                  <Ionicons name="person" size={40} color="#8A2BE2" />
-                </View>
-                <Text style={{fontSize: 22, fontWeight: 'bold', color: '#333', marginBottom: 5}}>@{selectedUser?.username}</Text>
-                <Text style={{fontSize: 14, color: '#666', marginBottom: 25}}>Kullanıcı Profili</Text>
-                
-                <View style={{width: '100%', gap: 12}}>
-                  <TouchableOpacity 
-                    style={{backgroundColor: '#8A2BE2', paddingVertical: 14, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8}}
-                    onPress={handleChatWithUser}
-                  >
-                    <Ionicons name="chatbubble" size={20} color="#FFF" />
-                    <Text style={{color: '#FFF', fontSize: 16, fontWeight: '600'}}>Mesaj Gönder</Text>
-                  </TouchableOpacity>
-                  
-                  <TouchableOpacity 
-                    style={{backgroundColor: '#FF3B30', paddingVertical: 14, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8}}
-                    onPress={handleSendFriendRequest}
-                  >
-                    <Ionicons name="heart" size={20} color="#FFF" />
-                    <Text style={{color: '#FFF', fontSize: 16, fontWeight: '600'}}>Arkadaş Ekle</Text>
-                  </TouchableOpacity>
-                  
-                  <TouchableOpacity 
-                    style={{backgroundColor: '#F0F0F0', paddingVertical: 14, borderRadius: 12}}
-                    onPress={() => setShowUserProfileModal(false)}
-                  >
-                    <Text style={{color: '#333', fontSize: 16, fontWeight: '600', textAlign: 'center'}}>İptal</Text>
-                  </TouchableOpacity>
-                </View>
+        <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end'}}>
+          <View style={{backgroundColor: '#FFF', borderTopLeftRadius: 25, borderTopRightRadius: 25, padding: 25}}>
+            <View style={{alignItems: 'center', marginBottom: 25}}>
+              <View style={{width: 100, height: 100, borderRadius: 50, backgroundColor: '#F0F0F0', justifyContent: 'center', alignItems: 'center', marginBottom: 15}}>
+                <Ionicons name="person" size={50} color="#8A2BE2" />
               </View>
-            </TouchableWithoutFeedback>
+              <Text style={{fontSize: 24, fontWeight: 'bold', color: '#333'}}>@{selectedUser?.username}</Text>
+              
+              <TouchableOpacity 
+                style={{position: 'absolute', right: 0, top: 0}}
+                onPress={() => setShowUserProfileModal(false)}
+              >
+                <Ionicons name="close" size={28} color="#333" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={{flexDirection: 'row', gap: 12, marginBottom: 20}}>
+              <TouchableOpacity 
+                style={{flex: 1, backgroundColor: '#00C853', padding: 16, borderRadius: 12, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8}}
+                onPress={handleChatWithUser}
+              >
+                <Ionicons name="chatbubble" size={20} color="#FFF" />
+                <Text style={{color: '#FFF', fontSize: 15, fontWeight: '600'}}>Mesaj Gönder</Text>
+              </TouchableOpacity>
+
+              {friendshipStatus !== 'friends' && (
+                <TouchableOpacity 
+                  style={{flex: 1, backgroundColor: '#8A2BE2', padding: 16, borderRadius: 12, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8}}
+                  onPress={handleSendFriendRequest}
+                  disabled={friendshipStatus === 'request_sent'}
+                >
+                  <Ionicons name="heart" size={20} color="#FFF" />
+                  <Text style={{color: '#FFF', fontSize: 15, fontWeight: '600'}}>
+                    {friendshipStatus === 'request_sent' ? 'İstek Gönderildi' : 'Arkadaş Ekle'}
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
-        </TouchableWithoutFeedback>
+        </View>
       </Modal>
     </View>
   );
