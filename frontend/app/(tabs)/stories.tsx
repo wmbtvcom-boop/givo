@@ -310,6 +310,9 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
             onMomentumScrollEnd={(e) => {
               const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
               setModalMediaIndex(index);
+              if (modalVideoRef.current) {
+                modalVideoRef.current.pauseAsync().catch(() => {});
+              }
             }}
             style={{flex: 1}}
           >
