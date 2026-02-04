@@ -334,6 +334,9 @@ async def get_balance(authorization: str = Header(None)):
     donations = 0
     
     for tx in transactions:
+        # Convert ObjectId to string
+        tx['_id'] = str(tx['_id'])
+        
         if tx['type'] in ['ad_revenue', 'donation_received', 'transfer_in']:
             balance += tx['amount']
             if tx['type'] == 'ad_revenue':
