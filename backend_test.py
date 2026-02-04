@@ -342,8 +342,8 @@ def test_create_story():
         if response.status_code == 200:
             data = response.json()
             global story_id
-            story_id = data.get("id")
-            return print_result(True, f"Story created successfully", data)
+            story_id = data.get("_id")  # MongoDB uses _id
+            return print_result(True, f"Story created successfully, ID: {story_id}", data)
         else:
             return print_result(False, f"Create story failed: {response.status_code} - {response.text}")
     except Exception as e:
