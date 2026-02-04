@@ -25,6 +25,112 @@ interface Story {
   created_at: string;
 }
 
+// Story Card Component - separate to manage its own state
+const StoryCard = ({ story, user, onLike, onComment }: any) => {
+  const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
+  const mediaArray = Array.isArray(story.media_uri) ? story.media_uri : [story.media_uri];
+  const lastTap = useRef<number>(0);
+
+  const handleDoubleTap = () => {
+    const now = Date.now();
+    if (lastTap.current && now - lastTap.current < 300) {
+      onLike(story._id);
+    }
+    lastTap.current = now;
+  };
+
+  return (
+    <View style={styles.storyCard}>
+      <View style={styles.storyHeader}>
+        <View style={styles.userInfo}>
+          <View style={styles.avatar}>
+            <Ionicons name="person" size={20} color="#8A2BE2" />
+          </View>
+          <View>
+            <Text style={styles.username}>@{story.username}</Text>
+            {mediaArray.length > 1 && (
+              <Text style={{fontSize: 11, color: '#999'}}>
+                {mediaArray.length} medya
+              </Text>
+            )}
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.mediaContainer}>
+        {mediaArray.length > 1 ? (
+          <ScrollView 
+            horizontal 
+            pagingEnabled 
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={(e) => {
+              const index = Math.round(e.nativeEvent.contentOffset.x / e.nativeEvent.layoutMeasurement.width);
+              setCurrentMediaIndex(index);
+            }}
+            style={{width: '100%', height: '100%'}}
+          >
+            {mediaArray.map((uri: string, idx: number) => (
+              <TouchableWithoutFeedback key={idx} onPress={handleDoubleTap}>
+                <Image 
+                  source={{ uri }} 
+                  style={{width: 390, height: 300}} 
+                  resizeMode="cover" 
+                />
+              </TouchableWithoutFeedback>
+            ))}
+          </ScrollView>
+        ) : (
+          <TouchableWithoutFeedback onPress={handleDoubleTap}>
+            <Image 
+              source={{ uri: mediaArray[0] }} 
+              style={styles.mediaImage} 
+              resizeMode="cover" 
+            />
+          </TouchableWithoutFeedback>
+        )}
+        
+        {mediaArray.length > 1 && (
+          <View style={styles.mediaCounter}>
+            <Text style={styles.mediaCounterText}>
+              {currentMediaIndex + 1}/{mediaArray.length}
+            </Text>
+          </View>
+        )}
+      </View>
+
+      {story.comment && <Text style={styles.comment}>{story.comment}</Text>}
+
+      {story.viewed_by && story.viewed_by.length > 0 && (
+        <View style={{paddingHorizontal: 15, paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#F0F0F0'}}>
+          <View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+            <Ionicons name="eye-outline" size={16} color="#666" />
+            <Text style={{fontSize: 13, color: '#666'}}>{story.viewed_by.length} kişi gördü</Text>
+          </View>
+        </View>
+      )}
+
+      <View style={styles.actions}>
+        <TouchableOpacity style={styles.actionBtn} onPress={() => onLike(story._id)}>
+          <Ionicons 
+            name={story.likes.includes(user?.email || '') ? 'heart' : 'heart-outline'} 
+            size={24} 
+            color={story.likes.includes(user?.email || '') ? '#FF3B30' : '#333'} 
+          />
+          <Text style={styles.actionText}>{story.likes.length}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.actionBtn} onPress={() => onComment(story)}>
+          <Ionicons name="chatbubble-outline" size={22} color="#333" />
+          <Text style={styles.actionText}>{story.comments.length}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.actionBtn} onPress={() => Alert.alert('Donate', 'Bağış yapılacak')}>
+          <Ionicons name="cash-outline" size={22} color="#00C853" />
+          <Text style={styles.actionText}>Donate</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+};
+
 export default function Stories() {
   const { user, token } = useAuth();
   const router = useRouter();
