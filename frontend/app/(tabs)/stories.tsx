@@ -506,6 +506,31 @@ export default function Stories() {
     }
   };
 
+  const handleUserProfile = (userData: any) => {
+    setSelectedUser(userData);
+    setShowUserProfileModal(true);
+  };
+
+  const handleSendFriendRequest = async () => {
+    if (!token || !selectedUser) return;
+    try {
+      await axios.post(`${BACKEND_URL}/api/friends/request`, 
+        { to_user: selectedUser.user_id },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      Alert.alert('Başarılı', 'Arkadaşlık isteği gönderildi!');
+      setShowUserProfileModal(false);
+      loadFriendshipStatus();
+    } catch (error: any) {
+      Alert.alert('Hata', error.response?.data?.detail || 'İstek gönderilemedi');
+    }
+  };
+
+  const handleChatWithUser = () => {
+    setShowUserProfileModal(false);
+    router.push('/(tabs)/chat');
+  };
+
   const submitComment = async () => {
     if (!token || !selectedStory || !commentText.trim()) return;
     try {
