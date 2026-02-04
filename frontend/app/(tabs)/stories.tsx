@@ -266,7 +266,7 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
       </View>
 
       {/* Full Screen Media Modal */}
-      <Modal visible={showImageModal} transparent={true} animationType="fade" onRequestClose={closeMediaPreview}>
+      <Modal visible={showMediaModal} transparent={true} animationType="fade" onRequestClose={closeMediaPreview}>
         <View style={{flex: 1, backgroundColor: '#000'}}>
           <TouchableOpacity 
             style={{position: 'absolute', top: 50, right: 20, zIndex: 100, backgroundColor: 'rgba(0,0,0,0.8)', borderRadius: 25, padding: 12}}
