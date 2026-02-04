@@ -30,8 +30,22 @@ interface Story {
 // Story Card Component - separate to manage its own state
 const StoryCard = ({ story, user, onLike, onComment }: any) => {
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
+  const [showImageModal, setShowImageModal] = useState(false);
+  const [modalImageIndex, setModalImageIndex] = useState(0);
   const mediaArray = Array.isArray(story.media_uri) ? story.media_uri : [story.media_uri];
   const lastTap = useRef<number>(0);
+  const videoRefs = useRef<any[]>([]);
+
+  // Stop all videos when component unmounts or modal opens
+  useEffect(() => {
+    return () => {
+      videoRefs.current.forEach(ref => {
+        if (ref) {
+          ref.stopAsync().catch(() => {});
+        }
+      });
+    };
+  }, []);
 
   const handleDoubleTap = () => {
     const now = Date.now();
@@ -39,6 +53,21 @@ const StoryCard = ({ story, user, onLike, onComment }: any) => {
       onLike(story._id);
     }
     lastTap.current = now;
+  };
+
+  const openImagePreview = (index: number) => {
+    // Stop all videos before opening modal
+    videoRefs.current.forEach(ref => {
+      if (ref) {
+        ref.pauseAsync().catch(() => {});
+      }
+    });
+    setModalImageIndex(index);
+    setShowImageModal(true);
+  };
+
+  const closeImagePreview = () => {
+    setShowImageModal(false);
   };
 
   return (
@@ -75,15 +104,16 @@ const StoryCard = ({ story, user, onLike, onComment }: any) => {
               const isVideo = uri.includes('.mp4') || uri.includes('.mov') || uri.includes('video');
               return (
                 <View key={idx} style={{width: SCREEN_WIDTH - 40}}>
-                  <TouchableWithoutFeedback onPress={handleDoubleTap}>
+                  <TouchableWithoutFeedback onPress={() => isVideo ? handleDoubleTap() : openImagePreview(idx)}>
                     <View style={{width: '100%', height: 300}}>
                       {isVideo ? (
                         <Video
+                          ref={(ref) => { if (ref) videoRefs.current[idx] = ref; }}
                           source={{ uri }}
                           style={{width: '100%', height: '100%'}}
                           useNativeControls
                           resizeMode="contain"
-                          isLooping
+                          shouldPlay={false}
                         />
                       ) : (
                         <Image 
@@ -99,22 +129,32 @@ const StoryCard = ({ story, user, onLike, onComment }: any) => {
             })}
           </ScrollView>
         ) : (
-          <TouchableWithoutFeedback onPress={handleDoubleTap}>
-            {mediaArray[0]?.includes('.mp4') || mediaArray[0]?.includes('.mov') || mediaArray[0]?.includes('video') ? (
-              <Video
-                source={{ uri: mediaArray[0] }}
-                style={styles.mediaImage}
-                useNativeControls
-                resizeMode="contain"
-                isLooping
-              />
-            ) : (
-              <Image 
-                source={{ uri: mediaArray[0] }} 
-                style={styles.mediaImage} 
-                resizeMode="cover" 
-              />
-            )}
+          <TouchableWithoutFeedback onPress={() => {
+            const isVideo = mediaArray[0]?.includes('.mp4') || mediaArray[0]?.includes('.mov') || mediaArray[0]?.includes('video');
+            if (isVideo) {
+              handleDoubleTap();
+            } else {
+              openImagePreview(0);
+            }
+          }}>
+            <View style={{width: '100%', height: 300}}>
+              {mediaArray[0]?.includes('.mp4') || mediaArray[0]?.includes('.mov') || mediaArray[0]?.includes('video') ? (
+                <Video
+                  ref={(ref) => { if (ref) videoRefs.current[0] = ref; }}
+                  source={{ uri: mediaArray[0] }}
+                  style={styles.mediaImage}
+                  useNativeControls
+                  resizeMode="contain"
+                  shouldPlay={false}
+                />
+              ) : (
+                <Image 
+                  source={{ uri: mediaArray[0] }} 
+                  style={styles.mediaImage} 
+                  resizeMode="cover" 
+                />
+              )}
+            </View>
           </TouchableWithoutFeedback>
         )}
         
@@ -156,6 +196,44 @@ const StoryCard = ({ story, user, onLike, onComment }: any) => {
           <Text style={styles.actionText}>Donate</Text>
         </TouchableOpacity>
       </View>
+
+      {/* Full Screen Image Modal */}
+      <Modal visible={showImageModal} transparent={true} animationType="fade">
+        <View style={{flex: 1, backgroundColor: '#000'}}>
+          <TouchableOpacity 
+            style={{position: 'absolute', top: 50, right: 20, zIndex: 10, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 20, padding: 10}}
+            onPress={closeImagePreview}
+          >
+            <Ionicons name="close" size={32} color="#FFF" />
+          </TouchableOpacity>
+          
+          <ScrollView 
+            horizontal 
+            pagingEnabled 
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={(e) => {
+              const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+              setModalImageIndex(index);
+            }}
+          >
+            {mediaArray.filter((uri: string) => !uri.includes('.mp4') && !uri.includes('.mov') && !uri.includes('video')).map((uri: string, idx: number) => (
+              <View key={idx} style={{width: SCREEN_WIDTH, height: '100%', justifyContent: 'center', alignItems: 'center'}}>
+                <Image 
+                  source={{ uri }} 
+                  style={{width: SCREEN_WIDTH, height: '100%'}} 
+                  resizeMode="contain" 
+                />
+              </View>
+            ))}
+          </ScrollView>
+          
+          <View style={{position: 'absolute', bottom: 50, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 15, paddingVertical: 8, borderRadius: 15}}>
+            <Text style={{color: '#FFF', fontSize: 14, fontWeight: '600'}}>
+              {modalImageIndex + 1}/{mediaArray.filter((uri: string) => !uri.includes('video')).length}
+            </Text>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };
