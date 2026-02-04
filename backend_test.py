@@ -132,8 +132,8 @@ def test_get_user1_info():
         if response.status_code == 200:
             data = response.json()
             global user1_id
-            user1_id = data.get("id")
-            return print_result(True, f"User 1 info retrieved: {data.get('username')}", data)
+            user1_id = data.get("_id")  # MongoDB uses _id
+            return print_result(True, f"User 1 info retrieved: {data.get('username')}, ID: {user1_id}", data)
         else:
             return print_result(False, f"Get user info failed: {response.status_code} - {response.text}")
     except Exception as e:
@@ -149,8 +149,8 @@ def test_get_user2_info():
         if response.status_code == 200:
             data = response.json()
             global user2_id
-            user2_id = data.get("id")
-            return print_result(True, f"User 2 info retrieved: {data.get('username')}", data)
+            user2_id = data.get("_id")  # MongoDB uses _id
+            return print_result(True, f"User 2 info retrieved: {data.get('username')}, ID: {user2_id}", data)
         else:
             return print_result(False, f"Get user info failed: {response.status_code} - {response.text}")
     except Exception as e:
