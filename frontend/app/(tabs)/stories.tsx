@@ -708,7 +708,7 @@ export default function Stories() {
                 <View style={{width: '100%', gap: 12}}>
                   <TouchableOpacity 
                     style={{backgroundColor: '#8A2BE2', paddingVertical: 14, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8}}
-                    onPress={handleChat}
+                    onPress={handleChatWithUser}
                   >
                     <Ionicons name="chatbubble" size={20} color="#FFF" />
                     <Text style={{color: '#FFF', fontSize: 16, fontWeight: '600'}}>Mesaj Gönder</Text>
