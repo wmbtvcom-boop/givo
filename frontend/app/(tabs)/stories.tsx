@@ -304,6 +304,27 @@ export default function Stories() {
     }
   }, [user, token]);
 
+  // Pause all videos when opening modals
+  useEffect(() => {
+    if (showCommentModal || showSearchModal) {
+      pauseAllVideos();
+    }
+  }, [showCommentModal, showSearchModal]);
+
+  const pauseAllVideos = () => {
+    allVideoRefs.current.forEach(ref => {
+      if (ref) {
+        ref.pauseAsync().catch(() => {});
+      }
+    });
+  };
+
+  const registerVideoRef = (ref: any) => {
+    if (ref && !allVideoRefs.current.includes(ref)) {
+      allVideoRefs.current.push(ref);
+    }
+  };
+
   const loadStories = async () => {
     if (!token) return;
     try {
