@@ -132,3 +132,30 @@ class ChatMessage(BaseModel):
         arbitrary_types_allowed = True
         json_encoders = {ObjectId: str}
 
+class FriendRequest(BaseModel):
+    id: Optional[PyObjectId] = Field(alias="_id", default=None)
+    from_user: str  # user_id (email)
+    from_username: str
+    to_user: str  # user_id (email)
+    to_username: str
+    status: str  # 'pending', 'accepted', 'rejected'
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+    class Config:
+        populate_by_name = True
+        arbitrary_types_allowed = True
+        json_encoders = {ObjectId: str}
+
+class Friendship(BaseModel):
+    id: Optional[PyObjectId] = Field(alias="_id", default=None)
+    user1: str  # user_id (email) - alphabetically first
+    user2: str  # user_id (email) - alphabetically second
+    user1_username: str
+    user2_username: str
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+    class Config:
+        populate_by_name = True
+        arbitrary_types_allowed = True
+        json_encoders = {ObjectId: str}
+
