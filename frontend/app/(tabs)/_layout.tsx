@@ -79,11 +79,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="camera"
         options={{
-          title: 'Camera',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="camera" size={size + 8} color={color} />
-          ),
-          tabBarStyle: { display: 'none' },
+          href: null,  // Hide from tabs
         }}
       />
       <Tabs.Screen
