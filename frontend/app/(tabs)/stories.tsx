@@ -32,14 +32,12 @@ export default function Stories() {
   const [refreshing, setRefreshing] = useState(false);
   const [showCommentModal, setShowCommentModal] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
+  const [showProfileModal, setShowProfileModal] = useState(false);
   const [selectedStory, setSelectedStory] = useState<Story | null>(null);
+  const [selectedUserProfile, setSelectedUserProfile] = useState<any>(null);
   const [commentText, setCommentText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [doubleTapVisible, setDoubleTapVisible] = useState<{[key: string]: boolean}>({});
-  const [likeHearts, setLikeHearts] = useState<{[key: string]: boolean}>({});
   const [showMenu, setShowMenu] = useState<string | null>(null);
-  const [showProfileModal, setShowProfileModal] = useState(false);
-  const [selectedUserProfile, setSelectedUserProfile] = useState<any>(null);
   const lastTap = useRef<{[key: string]: number}>({});
 
   useEffect(() => {
@@ -64,19 +62,13 @@ export default function Stories() {
   const handleDoubleTap = async (storyId: string) => {
     const now = Date.now();
     if (lastTap.current[storyId] && now - lastTap.current[storyId] < 300) {
-      setDoubleTapVisible(prev => ({ ...prev, [storyId]: true }));
-      setTimeout(() => setDoubleTapVisible(prev => ({ ...prev, [storyId]: false })), 1500);
-      await handleLike(storyId, false);
+      await handleLike(storyId);
     }
     lastTap.current[storyId] = now;
   };
 
-  const handleLike = async (storyId: string, fromButton: boolean = false) => {
+  const handleLike = async (storyId: string) => {
     if (!token) return;
-    if (fromButton) {
-      setLikeHearts(prev => ({ ...prev, [storyId]: true }));
-      setTimeout(() => setLikeHearts(prev => ({ ...prev, [storyId]: false })), 1500);
-    }
     try {
       await axios.post(`${BACKEND_URL}/api/stories/${storyId}/like`, {}, 
         { headers: { Authorization: `Bearer ${token}` } });
@@ -101,9 +93,17 @@ export default function Stories() {
   };
 
   const searchResults = searchQuery 
-    ? stories.filter(s => s.username.toLowerCase().includes(searchQuery.toLowerCase()) || 
-        s.comment?.toLowerCase().includes(searchQuery.toLowerCase()))
+    ? stories.filter(s => s.username.toLowerCase().includes(searchQuery.toLowerCase()))
     : stories;
+
+  // Group stories by user
+  const userStories = stories.reduce((acc: any, story) => {
+    if (!acc[story.username]) {
+      acc[story.username] = [];
+    }
+    acc[story.username].push(story);
+    return acc;
+  }, {});
 
   return (
     <View style={styles.container}>
@@ -113,6 +113,39 @@ export default function Stories() {
           <Ionicons name="search" size={24} color="#FFF" />
         </TouchableOpacity>
       </LinearGradient>
+
+      {/* Story Circles */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.storyCircles}>
+        {/* Your Story */}
+        <TouchableOpacity style={styles.storyCircleItem} onPress={() => router.push('/(tabs)/camera')}>
+          <LinearGradient colors={['#8A2BE2', '#4169E1']} style={styles.storyCircle}>
+            <Ionicons name="add" size={30} color="#FFF" />
+          </LinearGradient>
+          <Text style={styles.storyCircleText}>Your Story</Text>
+        </TouchableOpacity>
+
+        {/* Other Users' Stories */}
+        {Object.keys(userStories).map((username, index) => (
+          <TouchableOpacity 
+            key={index} 
+            style={styles.storyCircleItem}
+            onPress={() => {
+              setSelectedUserProfile({ username, user_id: userStories[username][0].user_id });
+              setShowProfileModal(true);
+            }}
+          >
+            <LinearGradient 
+              colors={['#FF6B9D', '#C06C84', '#6C5B7B']} 
+              style={styles.storyCircleBorder}
+            >
+              <View style={styles.storyCircle}>
+                <Ionicons name="person" size={30} color="#8A2BE2" />
+              </View>
+            </LinearGradient>
+            <Text style={styles.storyCircleText} numberOfLines={1}>{username}</Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
 
       <ScrollView style={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadStories(); }} tintColor="#8A2BE2" />}>
         {loading ? (
@@ -161,117 +194,13 @@ export default function Stories() {
               <TouchableWithoutFeedback onPress={() => handleDoubleTap(story._id)}>
                 <View style={styles.mediaContainer}>
                   <Image source={{ uri: story.media_uri }} style={styles.mediaImage} resizeMode="cover" />
-                  {story.media_type === 'video' && (
-                    <View style={{position: 'absolute'}}>
-                      <Ionicons name="play-circle" size={50} color="rgba(255,255,255,0.8)" />
-                    </View>
-                  )}
-                  {doubleTapVisible[story._id] && (
-                    <View style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'center', alignItems: 'center', pointerEvents: 'none'}}>
-                      <Animatable.Text animation="zoomIn" duration={400} style={{fontSize: 120}}>❤️</Animatable.Text>
-                    </View>
-                  )}
-                  {likeHearts[story._id] && (
-                    <View style={{position: 'absolute', bottom: 0, left: 0, right: 0, height: '100%', pointerEvents: 'none'}}>
-                      {Array.from({length: 10}).map((_, i) => (
-                        <Animatable.Text key={i} animation="fadeOutUp" delay={i * 50} duration={1500} style={{position: 'absolute', bottom: 0, left: `${Math.random() * 80 + 10}%`, fontSize: Math.random() * 20 + 25}}>
-                          {['❤️', '💕', '💖'][Math.floor(Math.random() * 3)]}
-
-
-      {/* User Profile Modal */}
-      <Modal visible={showProfileModal} animationType="slide" transparent={true}>
-        <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end'}}>
-          <View style={{backgroundColor: '#FFF', borderTopLeftRadius: 25, borderTopRightRadius: 25, padding: 20}}>
-            {/* Profile Header */}
-            <View style={{alignItems: 'center', marginBottom: 25}}>
-              <View style={{width: 100, height: 100, borderRadius: 50, backgroundColor: '#F0F0F0', justifyContent: 'center', alignItems: 'center', marginBottom: 15}}>
-                <Ionicons name="person" size={50} color="#8A2BE2" />
-              </View>
-              <Text style={{fontSize: 24, fontWeight: 'bold', color: '#333'}}>@{selectedUserProfile?.username}</Text>
-              
-              {/* 3 Dots Menu */}
-              <TouchableOpacity 
-                style={{position: 'absolute', right: 0, top: 0, padding: 8}}
-                onPress={() => {
-                  Alert.alert(
-                    'Options',
-                    'Choose an action',
-                    [
-                      { text: 'Report User', onPress: () => Alert.alert('Reported', 'User reported'), style: 'destructive' },
-                      { text: 'Block User', onPress: () => Alert.alert('Blocked', 'User blocked'), style: 'destructive' },
-                      { text: 'Share Profile', onPress: () => Alert.alert('Share', 'Profile shared') },
-                      { text: 'Mute Stories', onPress: () => Alert.alert('Muted', 'Stories muted') },
-                      { text: 'Cancel', style: 'cancel' }
-                    ]
-                  );
-                }}
-              >
-                <Ionicons name="ellipsis-horizontal" size={24} color="#333" />
-              </TouchableOpacity>
-            </View>
-
-            {/* Action Buttons */}
-            <View style={{flexDirection: 'row', gap: 10, marginBottom: 20}}>
-              <TouchableOpacity 
-                style={{flex: 1, backgroundColor: '#8A2BE2', padding: 15, borderRadius: 12, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8}}
-                onPress={() => {
-                  setShowProfileModal(false);
-                  Alert.alert('View', `${selectedUserProfile?.username} hikayelerini görüntüle`);
-                }}
-              >
-                <Ionicons name="eye" size={20} color="#FFF" />
-                <Text style={{color: '#FFF', fontSize: 15, fontWeight: '600'}}>View</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity 
-                style={{flex: 1, backgroundColor: '#00C853', padding: 15, borderRadius: 12, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8}}
-                onPress={() => {
-                  setShowProfileModal(false);
-                  router.push('/(tabs)/chat');
-                }}
-              >
-                <Ionicons name="chatbubble" size={20} color="#FFF" />
-                <Text style={{color: '#FFF', fontSize: 15, fontWeight: '600'}}>Chat</Text>
-              </TouchableOpacity>
-            </View>
-
-            {/* User Stats */}
-            <View style={{flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 15, borderTopWidth: 1, borderTopColor: '#F0F0F0'}}>
-              <View style={{alignItems: 'center'}}>
-                <Text style={{fontSize: 20, fontWeight: 'bold', color: '#333'}}>0</Text>
-                <Text style={{fontSize: 12, color: '#999'}}>Posts</Text>
-              </View>
-              <View style={{alignItems: 'center'}}>
-                <Text style={{fontSize: 20, fontWeight: 'bold', color: '#333'}}>0</Text>
-                <Text style={{fontSize: 12, color: '#999'}}>Followers</Text>
-              </View>
-              <View style={{alignItems: 'center'}}>
-                <Text style={{fontSize: 20, fontWeight: 'bold', color: '#333'}}>0</Text>
-                <Text style={{fontSize: 12, color: '#999'}}>Following</Text>
-              </View>
-            </View>
-
-            <TouchableOpacity 
-              style={{backgroundColor: '#F5F5F5', padding: 15, borderRadius: 12, alignItems: 'center', marginTop: 15}}
-              onPress={() => setShowProfileModal(false)}
-            >
-              <Text style={{color: '#333', fontSize: 15, fontWeight: '600'}}>Close</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-
-                        </Animatable.Text>
-                      ))}
-                    </View>
-                  )}
                 </View>
               </TouchableWithoutFeedback>
 
-              {story.comment && <Text style={{padding: 15, fontSize: 14, color: '#333'}}>{story.comment}</Text>}
+              {story.comment && <Text style={styles.comment}>{story.comment}</Text>}
 
               <View style={styles.actions}>
-                <TouchableOpacity style={styles.actionBtn} onPress={() => handleLike(story._id, true)}>
+                <TouchableOpacity style={styles.actionBtn} onPress={() => handleLike(story._id)}>
                   <Ionicons name={story.likes.includes(user?.email || '') ? 'heart' : 'heart-outline'} size={24} color={story.likes.includes(user?.email || '') ? '#FF3B30' : '#333'} />
                   <Text style={styles.actionText}>{story.likes.length}</Text>
                 </TouchableOpacity>
@@ -294,6 +223,67 @@ export default function Stories() {
         )}
       </ScrollView>
 
+      {/* User Profile Modal */}
+      <Modal visible={showProfileModal} animationType="slide" transparent={true}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.profileModal}>
+            <View style={{alignItems: 'center', marginBottom: 25}}>
+              <View style={styles.profileImage}>
+                <Ionicons name="person" size={50} color="#8A2BE2" />
+              </View>
+              <Text style={styles.profileName}>@{selectedUserProfile?.username}</Text>
+              
+              <TouchableOpacity 
+                style={{position: 'absolute', right: 0, top: 0, padding: 8}}
+                onPress={() => {
+                  Alert.alert(
+                    'Options',
+                    '',
+                    [
+                      { text: 'Report User', onPress: () => Alert.alert('Reported', 'User reported'), style: 'destructive' },
+                      { text: 'Block User', onPress: () => Alert.alert('Blocked', 'User blocked'), style: 'destructive' },
+                      { text: 'Share Profile', onPress: () => Alert.alert('Share', 'Profile shared') },
+                      { text: 'Cancel', style: 'cancel' }
+                    ]
+                  );
+                }}
+              >
+                <Ionicons name="ellipsis-horizontal" size={24} color="#333" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={{flexDirection: 'row', gap: 10, marginBottom: 20}}>
+              <TouchableOpacity 
+                style={styles.profileBtn}
+                onPress={() => {
+                  setShowProfileModal(false);
+                  Alert.alert('View', `${selectedUserProfile?.username} stories`);
+                }}
+              >
+                <Ionicons name="eye" size={20} color="#FFF" />
+                <Text style={styles.profileBtnText}>View</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity 
+                style={[styles.profileBtn, {backgroundColor: '#00C853'}]}
+                onPress={() => {
+                  setShowProfileModal(false);
+                  router.push('/(tabs)/chat');
+                }}
+              >
+                <Ionicons name="chatbubble" size={20} color="#FFF" />
+                <Text style={styles.profileBtnText}>Chat</Text>
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity style={styles.closeBtn} onPress={() => setShowProfileModal(false)}>
+              <Text style={styles.closeBtnText}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Comment Modal */}
       <Modal visible={showCommentModal} animationType="slide" transparent={true}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{flex: 1, justifyContent: 'flex-end'}}>
           <TouchableWithoutFeedback onPress={() => setShowCommentModal(false)}>
@@ -324,6 +314,7 @@ export default function Stories() {
         </KeyboardAvoidingView>
       </Modal>
 
+      {/* Search Modal */}
       <Modal visible={showSearchModal} animationType="slide">
         <View style={{flex: 1, backgroundColor: '#F5F5F5'}}>
           <LinearGradient colors={['#8A2BE2', '#4169E1']} style={{paddingTop: 50, paddingBottom: 15, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 15}}>
@@ -357,6 +348,13 @@ const styles = StyleSheet.create({
   header: { paddingTop: 50, paddingBottom: 20, paddingHorizontal: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   headerTitle: { fontSize: 24, fontWeight: 'bold', color: '#FFF' },
   searchBtn: { padding: 8 },
+  
+  storyCircles: { paddingVertical: 15, paddingHorizontal: 10, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
+  storyCircleItem: { alignItems: 'center', marginHorizontal: 8 },
+  storyCircleBorder: { width: 74, height: 74, borderRadius: 37, padding: 3, marginBottom: 5 },
+  storyCircle: { width: 68, height: 68, borderRadius: 34, backgroundColor: '#FFF', justifyContent: 'center', alignItems: 'center' },
+  storyCircleText: { fontSize: 12, color: '#333', maxWidth: 70, textAlign: 'center' },
+  
   content: { flex: 1 },
   storyCard: { backgroundColor: '#FFF', marginHorizontal: 20, marginBottom: 20, borderRadius: 15, overflow: 'hidden', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 4 },
   storyHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 15 },
@@ -368,7 +366,17 @@ const styles = StyleSheet.create({
   menuText: { fontSize: 15, color: '#333' },
   mediaContainer: { width: '100%', height: 300, backgroundColor: '#000', justifyContent: 'center', alignItems: 'center' },
   mediaImage: { width: '100%', height: '100%' },
+  comment: { padding: 15, fontSize: 14, color: '#333' },
   actions: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 15, paddingVertical: 12, borderTopWidth: 1, borderTopColor: '#F0F0F0', gap: 20 },
   actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   actionText: { fontSize: 14, color: '#666', fontWeight: '600' },
+  
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
+  profileModal: { backgroundColor: '#FFF', borderTopLeftRadius: 25, borderTopRightRadius: 25, padding: 20 },
+  profileImage: { width: 100, height: 100, borderRadius: 50, backgroundColor: '#F0F0F0', justifyContent: 'center', alignItems: 'center', marginBottom: 15 },
+  profileName: { fontSize: 24, fontWeight: 'bold', color: '#333' },
+  profileBtn: { flex: 1, backgroundColor: '#8A2BE2', padding: 15, borderRadius: 12, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 },
+  profileBtnText: { color: '#FFF', fontSize: 15, fontWeight: '600' },
+  closeBtn: { backgroundColor: '#F5F5F5', padding: 15, borderRadius: 12, alignItems: 'center', marginTop: 15 },
+  closeBtnText: { color: '#333', fontSize: 15, fontWeight: '600' },
 });
