@@ -457,19 +457,6 @@ export default function Stories() {
     }
   };
 
-  const handleDelete = async (storyId: string) => {
-    if (!token) return;
-    try {
-      await axios.delete(`${BACKEND_URL}/api/stories/${storyId}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      Alert.alert('Başarılı', 'Hikaye silindi!');
-      loadStories();
-    } catch (error: any) {
-      Alert.alert('Hata', error.response?.data?.detail || 'Hikaye silinemedi');
-    }
-  };
-
   const searchResults = searchQuery 
     ? stories.filter(s => s.username.toLowerCase().includes(searchQuery.toLowerCase()))
     : stories;
