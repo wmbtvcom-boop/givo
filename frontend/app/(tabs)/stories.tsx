@@ -428,6 +428,19 @@ export default function Stories() {
     }
   };
 
+  const handleDelete = async (storyId: string) => {
+    if (!token) return;
+    try {
+      await axios.delete(`${BACKEND_URL}/api/stories/${storyId}`, 
+        { headers: { Authorization: `Bearer ${token}` } });
+      Alert.alert('Başarılı', 'Hikaye silindi');
+      loadStories();
+    } catch (error: any) {
+      console.error('Error deleting story:', error);
+      Alert.alert('Hata', error.response?.data?.detail || 'Hikaye silinemedi');
+    }
+  };
+
   const submitComment = async () => {
     if (!token || !selectedStory || !commentText.trim()) return;
     try {
