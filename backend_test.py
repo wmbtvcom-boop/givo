@@ -330,7 +330,7 @@ def test_create_story():
         response = requests.post(f"{BACKEND_URL}/stories", 
             headers={"Authorization": f"Bearer {user1_token}"},
             json={
-                "media_uri": ["https://example.com/photo1.jpg", "https://example.com/photo2.jpg"],
+                "media_uri": "https://example.com/photo1.jpg",  # Single string, not list
                 "media_type": "photo",
                 "privacy": "public",
                 "duration": "24hr",
