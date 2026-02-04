@@ -220,14 +220,7 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
             })}
           </ScrollView>
         ) : (
-          <TouchableWithoutFeedback onPress={() => {
-            const isVideo = mediaArray[0]?.includes('.mp4') || mediaArray[0]?.includes('.mov') || mediaArray[0]?.includes('video');
-            if (isVideo) {
-              handleDoubleTap();
-            } else {
-              openImagePreview(0);
-            }
-          }}>
+          <TouchableWithoutFeedback onPress={() => openMediaPreview(0)}>
             <View style={{width: '100%', height: 300}}>
               {mediaArray[0]?.includes('.mp4') || mediaArray[0]?.includes('.mov') || mediaArray[0]?.includes('video') ? (
                 <Video
