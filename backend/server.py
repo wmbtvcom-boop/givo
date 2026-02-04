@@ -395,6 +395,22 @@ async def get_conversations(authorization: str = Header(None)):
     
     return list(conversations.values())
 
+
+
+@api_router.post("/stories/{story_id}/view")
+async def view_story(story_id: str, authorization: str = Header(None)):
+    """Mark story as viewed by current user"""
+    current_user = await get_current_user(authorization, db)
+    user_id = str(current_user.id)
+    
+    # Add user to viewed_by array if not already there
+    await db.stories.update_one(
+        {"_id": ObjectId(story_id)},
+        {"$addToSet": {"viewed_by": user_id}}
+    )
+    
+    return {"message": "Story viewed"}
+
 @api_router.get("/chat/messages/{other_user_id}")
 async def get_messages(other_user_id: str, authorization: str = Header(None)):
     """Get messages with specific user"""

@@ -203,6 +203,16 @@ export default function Stories() {
 
               {story.comment && <Text style={styles.comment}>{story.comment}</Text>}
 
+              {/* Viewed By */}
+              {story.viewed_by && story.viewed_by.length > 0 && (
+                <View style={{paddingHorizontal: 15, paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#F0F0F0'}}>
+                  <View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+                    <Ionicons name="eye-outline" size={16} color="#666" />
+                    <Text style={{fontSize: 13, color: '#666'}}>{story.viewed_by.length} kişi gördü</Text>
+                  </View>
+                </View>
+              )}
+
               <View style={styles.actions}>
                 <TouchableOpacity style={styles.actionBtn} onPress={() => handleLike(story._id)}>
                   <Ionicons name={story.likes.includes(user?.email || '') ? 'heart' : 'heart-outline'} size={24} color={story.likes.includes(user?.email || '') ? '#FF3B30' : '#333'} />
