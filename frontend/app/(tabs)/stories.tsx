@@ -315,11 +315,13 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, onUserProfile, al
                         shouldPlay={idx === modalMediaIndex}
                       />
                     ) : (
-                      <Image 
-                        source={{ uri }} 
-                        style={{width: SCREEN_WIDTH, height: '80%'}} 
-                        resizeMode="contain" 
-                      />
+                      <TouchableWithoutFeedback onPress={handleImageDoubleTap}>
+                        <Image 
+                          source={{ uri }} 
+                          style={{width: SCREEN_WIDTH * imageScale, height: '80%' * imageScale}} 
+                          resizeMode="contain" 
+                        />
+                      </TouchableWithoutFeedback>
                     )}
                   </View>
                 );
