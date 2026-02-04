@@ -265,21 +265,15 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
         </TouchableOpacity>
       </View>
 
-      {/* Full Screen Media Modal with Pinch-to-Zoom & Video */}
+      {/* Full Screen Media Modal */}
       <Modal visible={showImageModal} transparent={true} animationType="fade" onRequestClose={closeMediaPreview}>
-        <GestureHandlerRootView style={{flex: 1, backgroundColor: '#000'}}>
+        <View style={{flex: 1, backgroundColor: '#000'}}>
           <TouchableOpacity 
             style={{position: 'absolute', top: 50, right: 20, zIndex: 100, backgroundColor: 'rgba(0,0,0,0.8)', borderRadius: 25, padding: 12}}
             onPress={closeMediaPreview}
           >
             <Ionicons name="close" size={32} color="#FFF" />
           </TouchableOpacity>
-          
-          <View style={{position: 'absolute', top: 50, left: 20, zIndex: 100, backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 15, paddingHorizontal: 15, paddingVertical: 8}}>
-            <Text style={{color: '#FFF', fontSize: 12, fontWeight: '500'}}>
-              İki parmakla zoom yapın
-            </Text>
-          </View>
           
           <ScrollView 
             horizontal 
@@ -312,15 +306,13 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
                       shouldPlay={idx === modalMediaIndex}
                     />
                   ) : (
-                    <PinchGestureHandler onGestureEvent={pinchHandler}>
-                      <Animated.View style={[{width: SCREEN_WIDTH, height: '80%', justifyContent: 'center', alignItems: 'center'}, animatedStyle]}>
-                        <Image 
-                          source={{ uri }} 
-                          style={{width: '100%', height: '100%'}} 
-                          resizeMode="contain" 
-                        />
-                      </Animated.View>
-                    </PinchGestureHandler>
+                    <View style={{width: SCREEN_WIDTH, height: '80%', justifyContent: 'center', alignItems: 'center'}}>
+                      <Image 
+                        source={{ uri }} 
+                        style={{width: '100%', height: '100%'}} 
+                        resizeMode="contain" 
+                      />
+                    </View>
                   )}
                 </View>
               );
@@ -334,7 +326,7 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
               </Text>
             </View>
           )}
-        </GestureHandlerRootView>
+        </View>
       </Modal>
     </View>
   );
