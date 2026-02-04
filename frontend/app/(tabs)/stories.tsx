@@ -119,7 +119,7 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
       {/* Menu Options */}
       {showMenu && (
         <View style={styles.menuDropdown}>
-          {story.user_id === user?.email ? (
+          {story.user_id === user?._id || story.user_id === user?.id ? (
             <TouchableOpacity 
               style={styles.menuItem}
               onPress={() => {
