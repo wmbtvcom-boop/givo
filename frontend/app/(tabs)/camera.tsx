@@ -449,13 +449,27 @@ function PostRecordingScreen({ media, onDiscard }: { media: {uri: string, type: 
             pagingEnabled 
             showsHorizontalScrollIndicator={false}
             onMomentumScrollEnd={(e) => {
-              const index = Math.floor(e.nativeEvent.contentOffset.x / e.nativeEvent.layoutMeasurement.width);
+              const index = Math.floor(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
               setCurrentIndex(index);
             }}
           >
             {media.map((item, index) => (
-              <View key={index} style={styles.previewSlide}>
-                <Image source={{ uri: item.uri }} style={styles.previewImage} resizeMode="contain" />
+              <View key={index} style={[styles.previewSlide, { width: SCREEN_WIDTH }]}>
+                {item.type === 'video' ? (
+                  <Video
+                    source={{ uri: item.uri }}
+                    style={styles.previewImage}
+                    useNativeControls
+                    resizeMode="contain"
+                    isLooping
+                  />
+                ) : (
+                  <Image 
+                    source={{ uri: item.uri }} 
+                    style={styles.previewImage} 
+                    resizeMode="contain" 
+                  />
+                )}
                 {item.type === 'video' && (
                   <View style={styles.videoIndicator}>
                     <Ionicons name="play-circle" size={60} color="rgba(255,255,255,0.8)" />
