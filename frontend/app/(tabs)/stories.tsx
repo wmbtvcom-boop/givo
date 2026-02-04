@@ -228,6 +228,18 @@ export default function Stories() {
               {showMenu === story._id && (
                 <View style={styles.menu}>
                   {story.user_id === user?.email ? (
+
+
+        </View>
+      </Modal>
+
+      {/* Story Viewer */}
+      <StoryViewerModal 
+        visible={showStoryViewer}
+        stories={viewingStories}
+        onClose={() => setShowStoryViewer(false)}
+      />
+
                     <TouchableOpacity style={styles.menuItem} onPress={() => Alert.alert('Delete', 'Hikaye silinecek')}>
                       <Ionicons name="trash-outline" size={20} color="#FF3B30" />
                       <Text style={[styles.menuText, {color: '#FF3B30'}]}>Delete</Text>
@@ -403,13 +415,6 @@ export default function Stories() {
           </ScrollView>
         </View>
       </Modal>
-
-      {/* Story Viewer */}
-      <StoryViewerModal 
-        visible={showStoryViewer}
-        stories={viewingStories}
-        onClose={() => setShowStoryViewer(false)}
-      />
     </View>
   );
 }
