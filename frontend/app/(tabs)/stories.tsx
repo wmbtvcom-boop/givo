@@ -571,6 +571,7 @@ export default function Stories() {
               onLike={handleLike}
               onComment={(s) => { setSelectedStory(s); setShowCommentModal(true); }}
               onDelete={handleDelete}
+              onUserProfile={handleUserProfile}
               allVideoRefs={allVideoRefs}
               registerVideoRef={registerVideoRef}
             />
