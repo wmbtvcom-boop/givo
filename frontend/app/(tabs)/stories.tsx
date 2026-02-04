@@ -275,102 +275,15 @@ export default function Stories() {
             <ActivityIndicator size="large" color="#8A2BE2" />
           </View>
         ) : stories.length > 0 ? (
-          stories.map((story) => {
-            const mediaArray = Array.isArray(story.media_uri) ? story.media_uri : [story.media_uri];
-            const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
-            
-            return (
-            <View key={story._id} style={styles.storyCard}>
-              <View style={styles.storyHeader}>
-                <View style={styles.userInfo}>
-                  <View style={styles.avatar}>
-                    <Ionicons name="person" size={20} color="#8A2BE2" />
-                  </View>
-                  <View>
-                    <Text style={styles.username}>@{story.username}</Text>
-                    {mediaArray.length > 1 && (
-                      <Text style={{fontSize: 11, color: '#999'}}>
-                        {mediaArray.length} medya
-                      </Text>
-                    )}
-                  </View>
-                </View>
-              </View>
-
-              <View style={styles.mediaContainer}>
-                {mediaArray.length > 1 ? (
-                  <ScrollView 
-                    horizontal 
-                    pagingEnabled 
-                    showsHorizontalScrollIndicator={false}
-                    onMomentumScrollEnd={(e) => {
-                      const index = Math.round(e.nativeEvent.contentOffset.x / e.nativeEvent.layoutMeasurement.width);
-                      setCurrentMediaIndex(index);
-                    }}
-                    style={{width: '100%', height: '100%'}}
-                  >
-                    {mediaArray.map((uri, idx) => (
-                      <TouchableWithoutFeedback key={idx} onPress={() => handleDoubleTap(story._id)}>
-                        <Image 
-                          source={{ uri }} 
-                          style={{width: 390, height: 300}} 
-                          resizeMode="cover" 
-                        />
-                      </TouchableWithoutFeedback>
-                    ))}
-                  </ScrollView>
-                ) : (
-                  <TouchableWithoutFeedback onPress={() => handleDoubleTap(story._id)}>
-                    <Image 
-                      source={{ uri: mediaArray[0] }} 
-                      style={styles.mediaImage} 
-                      resizeMode="cover" 
-                    />
-                  </TouchableWithoutFeedback>
-                )}
-                
-                {/* Media counter for multiple images */}
-                {mediaArray.length > 1 && (
-                  <View style={styles.mediaCounter}>
-                    <Text style={styles.mediaCounterText}>
-                      {currentMediaIndex + 1}/{mediaArray.length}
-                    </Text>
-                  </View>
-                )}
-              </View>
-
-              {story.comment && <Text style={styles.comment}>{story.comment}</Text>}
-
-              {story.viewed_by && story.viewed_by.length > 0 && (
-                <View style={{paddingHorizontal: 15, paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#F0F0F0'}}>
-                  <View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
-                    <Ionicons name="eye-outline" size={16} color="#666" />
-                    <Text style={{fontSize: 13, color: '#666'}}>{story.viewed_by.length} kişi gördü</Text>
-                  </View>
-                </View>
-              )}
-
-              <View style={styles.actions}>
-                <TouchableOpacity style={styles.actionBtn} onPress={() => handleLike(story._id)}>
-                  <Ionicons 
-                    name={story.likes.includes(user?.email || '') ? 'heart' : 'heart-outline'} 
-                    size={24} 
-                    color={story.likes.includes(user?.email || '') ? '#FF3B30' : '#333'} 
-                  />
-                  <Text style={styles.actionText}>{story.likes.length}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.actionBtn} onPress={() => { setSelectedStory(story); setShowCommentModal(true); }}>
-                  <Ionicons name="chatbubble-outline" size={22} color="#333" />
-                  <Text style={styles.actionText}>{story.comments.length}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.actionBtn} onPress={() => Alert.alert('Donate', 'Bağış yapılacak')}>
-                  <Ionicons name="cash-outline" size={22} color="#00C853" />
-                  <Text style={styles.actionText}>Donate</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-            );
-          })
+          stories.map((story) => (
+            <StoryCard 
+              key={story._id}
+              story={story}
+              user={user}
+              onLike={handleLike}
+              onComment={(s) => { setSelectedStory(s); setShowCommentModal(true); }}
+            />
+          ))
         ) : (
           <View style={{alignItems: 'center', paddingVertical: 60}}>
             <Ionicons name="sparkles-outline" size={80} color="#8A2BE2" />
