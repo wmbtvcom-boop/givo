@@ -73,10 +73,10 @@ class ResetCode(BaseModel):
 
 
 class StoryCreate(BaseModel):
-    media_uri: List[str]  # Support multiple images/videos
+    media_uri: str  # Single media URI
     media_type: str  # 'photo' or 'video'
     privacy: str  # 'public', 'friends', 'private'
-    duration: str  # '24hr', '1week', '1month', '1year'
+    duration: str  # '24hr', '48hr', '1week', '1month', '1year'
     budget: Optional[float] = None
     comment: Optional[str] = None
 
