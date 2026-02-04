@@ -361,27 +361,26 @@ function PostRecordingScreen({ media, onDiscard }: { media: {uri: string, type: 
 
     setPublishing(true);
     try {
-      // Publish each media item
-      for (const item of media) {
-        await axios.post(
-          `${BACKEND_URL}/api/stories`,
-          {
-            media_uri: item.uri,
-            media_type: item.type,
-            privacy: privacy,
-            duration: duration,
-            budget: parseFloat(budget) || 0,
-            comment: comment,
+      // Publish first media only (for now)
+      const firstMedia = media[0];
+      await axios.post(
+        `${BACKEND_URL}/api/stories`,
+        {
+          media_uri: firstMedia.uri,
+          media_type: firstMedia.type,
+          privacy: privacy,
+          duration: duration,
+          budget: parseFloat(budget) || 0,
+          comment: comment,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
           },
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-      }
+        }
+      );
 
-      Alert.alert('Başarılı!', `${media.length} hikaye yayınlandı!`, [
+      Alert.alert('Başarılı!', 'Hikaye yayınlandı!', [
         { 
           text: 'Tamam', 
           onPress: () => {

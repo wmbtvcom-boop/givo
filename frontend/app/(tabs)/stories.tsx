@@ -350,10 +350,10 @@ const styles = StyleSheet.create({
   searchBtn: { padding: 8 },
   
   storyCircles: { paddingVertical: 10, paddingHorizontal: 10, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#F0F0F0', maxHeight: 110 },
-  storyCircleItem: { alignItems: 'center', marginHorizontal: 8 },
-  storyCircleBorder: { width: 74, height: 74, borderRadius: 37, padding: 3, marginBottom: 5 },
-  storyCircle: { width: 68, height: 68, borderRadius: 34, backgroundColor: '#FFF', justifyContent: 'center', alignItems: 'center' },
-  storyCircleText: { fontSize: 12, color: '#333', maxWidth: 70, textAlign: 'center' },
+  storyCircleItem: { alignItems: 'center', marginHorizontal: 6, width: 70 },
+  storyCircleBorder: { width: 64, height: 64, borderRadius: 32, padding: 2, marginBottom: 5 },
+  storyCircle: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#FFF', justifyContent: 'center', alignItems: 'center' },
+  storyCircleText: { fontSize: 11, color: '#333', maxWidth: 70, textAlign: 'center' },
   
   content: { flex: 1 },
   storyCard: { backgroundColor: '#FFF', marginHorizontal: 20, marginBottom: 15, borderRadius: 15, overflow: 'hidden', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 4 },
