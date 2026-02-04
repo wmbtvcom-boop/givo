@@ -222,7 +222,7 @@ async def create_story(
 
 @api_router.get("/stories")
 async def get_stories(authorization: str = Header(None)):
-    """Get all stories (respecting privacy settings)"""
+    """Get all stories (respecting privacy settings) with multiple media support"""
     current_user = await get_current_user(authorization, db)
     now = datetime.utcnow()
     
@@ -234,10 +234,12 @@ async def get_stories(authorization: str = Header(None)):
         ]
     }).sort("created_at", -1).to_list(100)
     
-    # Fix array media_uri to string
+    # Convert ObjectId to string
     for story in stories:
-        if isinstance(story.get('media_uri'), list):
-            story['media_uri'] = story['media_uri'][0] if len(story['media_uri']) > 0 else ""
+        story['_id'] = str(story['_id'])
+        # Ensure media_uri is always a list
+        if not isinstance(story.get('media_uri'), list):
+            story['media_uri'] = [story['media_uri']] if story.get('media_uri') else []
     
     return [Story(**story) for story in stories]
 
