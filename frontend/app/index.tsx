@@ -14,8 +14,8 @@ export default function Index() {
       if (!user) {
         router.replace('/(auth)/login');
       } else {
-        // Kullanıcı varsa stories sayfasına yönlendir
-        router.replace('/(tabs)/stories');
+        // Kullanıcı varsa Home sayfasına yönlendir
+        router.replace('/(tabs)/home');
       }
     }
   }, [loading, user]);
