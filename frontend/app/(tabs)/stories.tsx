@@ -28,14 +28,17 @@ interface Story {
 }
 
 // Story Card Component - separate to manage its own state
-const StoryCard = ({ story, user, onLike, onComment, allVideoRefs, registerVideoRef }: any) => {
+const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, registerVideoRef }: any) => {
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
   const [showImageModal, setShowImageModal] = useState(false);
   const [modalImageIndex, setModalImageIndex] = useState(0);
+  const [showMenu, setShowMenu] = useState(false);
+  const [imageScale, setImageScale] = useState(1);
   const mediaArray = Array.isArray(story.media_uri) ? story.media_uri : [story.media_uri];
   const lastTap = useRef<number>(0);
   const videoRefs = useRef<any[]>([]);
   const scrollViewRef = useRef<any>(null);
+  const lastImageTap = useRef<number>(0);
 
   // Pause all videos when component is not visible
   const pauseAllVideos = () => {
@@ -65,16 +68,27 @@ const StoryCard = ({ story, user, onLike, onComment, allVideoRefs, registerVideo
     lastTap.current = now;
   };
 
+  const handleImageDoubleTap = () => {
+    const now = Date.now();
+    if (lastImageTap.current && now - lastImageTap.current < 300) {
+      // Double tap to zoom
+      setImageScale(imageScale === 1 ? 2 : 1);
+    }
+    lastImageTap.current = now;
+  };
+
   const openImagePreview = (index: number) => {
     pauseAllVideos();
     const imageOnlyArray = mediaArray.filter((uri: string) => !uri.includes('.mp4') && !uri.includes('.mov') && !uri.includes('video'));
     const imageIndex = imageOnlyArray.findIndex((uri: string) => uri === mediaArray[index]);
     setModalImageIndex(imageIndex >= 0 ? imageIndex : 0);
+    setImageScale(1);
     setShowImageModal(true);
   };
 
   const closeImagePreview = () => {
     setShowImageModal(false);
+    setImageScale(1);
   };
 
   const imageOnlyArray = mediaArray.filter((uri: string) => !uri.includes('.mp4') && !uri.includes('.mov') && !uri.includes('video'));
@@ -95,7 +109,53 @@ const StoryCard = ({ story, user, onLike, onComment, allVideoRefs, registerVideo
             )}
           </View>
         </View>
+        
+        {/* 3 Dots Menu */}
+        <TouchableOpacity onPress={() => setShowMenu(!showMenu)}>
+          <Ionicons name="ellipsis-vertical" size={22} color="#333" />
+        </TouchableOpacity>
       </View>
+
+      {/* Menu Options */}
+      {showMenu && (
+        <View style={styles.menuDropdown}>
+          {story.user_id === user?.email ? (
+            <TouchableOpacity 
+              style={styles.menuItem}
+              onPress={() => {
+                setShowMenu(false);
+                Alert.alert(
+                  'Hikayeyi Sil',
+                  'Bu hikayeyi silmek istediğinden emin misin?',
+                  [
+                    { text: 'İptal', style: 'cancel' },
+                    { 
+                      text: 'Sil', 
+                      style: 'destructive',
+                      onPress: () => onDelete(story._id)
+                    }
+                  ]
+                );
+              }}
+            >
+              <Ionicons name="trash-outline" size={20} color="#FF3B30" />
+              <Text style={[styles.menuText, {color: '#FF3B30'}]}>Sil</Text>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity 
+              style={styles.menuItem}
+              onPress={() => {
+                setShowMenu(false);
+                Alert.alert('Rapor', 'Hikaye raporlandı');
+              }}
+            >
+              <Ionicons name="flag-outline" size={20} color="#FF3B30" />
+              <Text style={[styles.menuText, {color: '#FF3B30'}]}>Rapor Et</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
+
 
       <View style={styles.mediaContainer}>
         {mediaArray.length > 1 ? (
