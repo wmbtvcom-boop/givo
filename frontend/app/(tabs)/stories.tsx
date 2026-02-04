@@ -320,7 +320,7 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, onUserProfile, al
                       <TouchableWithoutFeedback onPress={handleImageDoubleTap}>
                         <Image 
                           source={{ uri }} 
-                          style={{width: SCREEN_WIDTH * imageScale, height: '80%' * imageScale}} 
+                          style={{width: SCREEN_WIDTH * imageScale, height: '80%', transform: [{scale: imageScale}]}} 
                           resizeMode="contain" 
                         />
                       </TouchableWithoutFeedback>
