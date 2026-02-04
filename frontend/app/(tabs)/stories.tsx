@@ -160,9 +160,7 @@ const StoryCard = ({ story, user, onLike, onComment, allVideoRefs, registerVideo
                   ref={(ref) => { 
                     if (ref) {
                       videoRefs.current[0] = ref;
-                      if (allVideoRefs && !allVideoRefs.current.includes(ref)) {
-                        allVideoRefs.current.push(ref);
-                      }
+                      registerVideoRef(ref);
                     }
                   }}
                   source={{ uri: mediaArray[0] }}
