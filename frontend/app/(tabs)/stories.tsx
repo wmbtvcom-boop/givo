@@ -268,6 +268,21 @@ export default function Stories() {
   const [commentText, setCommentText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const lastTap = useRef<{[key: string]: number}>({});
+  const allVideoRefs = useRef<any[]>([]);
+
+  // Pause all videos when screen loses focus (e.g., navigating to chat)
+  useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        // Pause all videos when leaving the screen
+        allVideoRefs.current.forEach(ref => {
+          if (ref) {
+            ref.pauseAsync().catch(() => {});
+          }
+        });
+      };
+    }, [])
+  );
 
   useEffect(() => {
     if (user && token) {
