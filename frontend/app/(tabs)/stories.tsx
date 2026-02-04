@@ -120,7 +120,14 @@ const StoryCard = ({ story, user, onLike, onComment, allVideoRefs }: any) => {
                     <View style={{width: '100%', height: '100%'}}>
                       {isVideo ? (
                         <Video
-                          ref={(ref) => { if (ref) videoRefs.current[idx] = ref; }}
+                          ref={(ref) => { 
+                            if (ref) {
+                              videoRefs.current[idx] = ref;
+                              if (allVideoRefs && !allVideoRefs.current.includes(ref)) {
+                                allVideoRefs.current.push(ref);
+                              }
+                            }
+                          }}
                           source={{ uri }}
                           style={{width: '100%', height: '100%'}}
                           useNativeControls
