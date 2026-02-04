@@ -40,6 +40,7 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
   const lastTap = useRef<number>(0);
   const videoRefs = useRef<any[]>([]);
   const modalVideoRef = useRef<any>(null);
+  const scrollViewRef = useRef<any>(null);
 
   // Pause all videos when component is not visible
   const pauseAllVideos = () => {
