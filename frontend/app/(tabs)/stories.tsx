@@ -295,6 +295,7 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
               pagingEnabled 
               showsHorizontalScrollIndicator={false}
               initialScrollIndex={modalImageIndex}
+              scrollEnabled={imageScale === 1}
               onMomentumScrollEnd={(e) => {
                 const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
                 setModalImageIndex(index);
@@ -302,13 +303,19 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
               style={{flex: 1}}
             >
               {imageOnlyArray.map((uri: string, idx: number) => (
-                <View key={idx} style={{width: SCREEN_WIDTH, height: '100%', justifyContent: 'center', alignItems: 'center'}}>
-                  <Image 
-                    source={{ uri }} 
-                    style={{width: SCREEN_WIDTH, height: '100%'}} 
-                    resizeMode="contain" 
-                  />
-                </View>
+                <TouchableWithoutFeedback key={idx} onPress={handleImageDoubleTap}>
+                  <View style={{width: SCREEN_WIDTH, height: '100%', justifyContent: 'center', alignItems: 'center'}}>
+                    <Image 
+                      source={{ uri }} 
+                      style={{
+                        width: SCREEN_WIDTH * imageScale, 
+                        height: '100%',
+                        transform: [{ scale: imageScale }]
+                      }} 
+                      resizeMode="contain" 
+                    />
+                  </View>
+                </TouchableWithoutFeedback>
               ))}
             </ScrollView>
           )}
@@ -318,6 +325,12 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
               <Text style={{color: '#FFF', fontSize: 16, fontWeight: '600'}}>
                 {modalImageIndex + 1}/{imageOnlyArray.length}
               </Text>
+            </View>
+          )}
+          
+          {imageScale > 1 && (
+            <View style={{position: 'absolute', top: 50, left: 20, backgroundColor: 'rgba(0,0,0,0.7)', paddingHorizontal: 15, paddingVertical: 8, borderRadius: 15}}>
+              <Text style={{color: '#FFF', fontSize: 14}}>Zoom: {imageScale}x</Text>
             </View>
           )}
         </View>
