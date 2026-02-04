@@ -680,19 +680,22 @@ export default function Stories() {
             </View>
           </LinearGradient>
           <ScrollView>
-            {searchResults.map(s => (
+            {searchResults.map(s => {
+              const firstMedia = Array.isArray(s.media_uri) ? s.media_uri[0] : s.media_uri;
+              return (
               <TouchableOpacity 
                 key={s._id} 
                 style={{flexDirection: 'row', backgroundColor: '#FFF', marginHorizontal: 20, marginTop: 15, padding: 12, borderRadius: 12, gap: 12}} 
                 onPress={() => { setShowSearchModal(false); setSearchQuery(''); }}
               >
-                <Image source={{ uri: s.media_uri }} style={{width: 60, height: 60, borderRadius: 8}} />
+                <Image source={{ uri: firstMedia }} style={{width: 60, height: 60, borderRadius: 8}} />
                 <View style={{flex: 1}}>
                   <Text style={{fontSize: 16, fontWeight: '600'}}>@{s.username}</Text>
                   {s.comment && <Text style={{fontSize: 13, color: '#666'}} numberOfLines={1}>{s.comment}</Text>}
                 </View>
               </TouchableOpacity>
-            ))}
+              );
+            })}
           </ScrollView>
         </View>
       </Modal>
