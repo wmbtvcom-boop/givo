@@ -70,16 +70,13 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="friends"
         options={{
-          title: 'Arkadaşlar',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="people" size={size} color={color} />
-          ),
+          href: null,  // Hide from tabs - accessible via header icon
         }}
       />
       <Tabs.Screen
         name="camera"
         options={{
-          href: null,  // Hide from tabs
+          href: null,  // Hide from tabs - accessible via "Your Story" button
         }}
       />
       <Tabs.Screen
