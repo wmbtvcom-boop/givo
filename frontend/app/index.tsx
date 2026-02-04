@@ -5,15 +5,20 @@ import { useAuth } from '../contexts/AuthContext';
 import { LinearGradient } from 'expo-linear-gradient';
 
 export default function Index() {
-  const { loading } = useAuth();
+  const { loading, user } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     if (!loading) {
-      // Her zaman home (stories) sayfasına yönlendir
-      router.replace('/(tabs)/stories');
+      // Eğer kullanıcı giriş yapmamışsa login'e yönlendir
+      if (!user) {
+        router.replace('/(auth)/login');
+      } else {
+        // Kullanıcı varsa stories sayfasına yönlendir
+        router.replace('/(tabs)/stories');
+      }
     }
-  }, [loading]);
+  }, [loading, user]);
 
   return (
     <LinearGradient
