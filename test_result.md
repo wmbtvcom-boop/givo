@@ -200,6 +200,18 @@ backend:
         agent: "testing"
         comment: "COMPREHENSIVE BACKEND TESTING - All 15 backend APIs tested. Story Donate API working perfectly. Donation successful with amount $10.0."
 
+  - task: "Story Delete API"
+    implemented: false
+    working: false
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "testing"
+        comment: "MULTI-MEDIA STORY TESTING - DELETE /api/stories/{story_id} endpoint does NOT exist. Returns 404 Not Found. This endpoint needs to be implemented to allow users to delete their own stories. Should verify user owns the story before deletion."
+
   - task: "Wallet Balance API"
     implemented: true
     working: true
