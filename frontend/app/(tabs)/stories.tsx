@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 24, fontWeight: 'bold', color: '#FFF' },
   searchBtn: { padding: 8 },
   
-  storyCircles: { paddingVertical: 15, paddingHorizontal: 10, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
+  storyCircles: { paddingVertical: 10, paddingHorizontal: 10, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#F0F0F0', maxHeight: 110 },
   storyCircleItem: { alignItems: 'center', marginHorizontal: 8 },
   storyCircleBorder: { width: 74, height: 74, borderRadius: 37, padding: 3, marginBottom: 5 },
   storyCircle: { width: 68, height: 68, borderRadius: 34, backgroundColor: '#FFF', justifyContent: 'center', alignItems: 'center' },
@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
   menu: { backgroundColor: '#FFF', marginHorizontal: 15, marginBottom: 10, borderRadius: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 5, elevation: 3 },
   menuItem: { flexDirection: 'row', alignItems: 'center', padding: 12, gap: 10, borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
   menuText: { fontSize: 15, color: '#333' },
-  mediaContainer: { width: '100%', height: 300, backgroundColor: '#000', justifyContent: 'center', alignItems: 'center' },
+  mediaContainer: { width: '100%', height: 200, backgroundColor: '#000', justifyContent: 'center', alignItems: 'center' },
   mediaImage: { width: '100%', height: '100%' },
   comment: { padding: 15, fontSize: 14, color: '#333' },
   actions: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 15, paddingVertical: 12, borderTopWidth: 1, borderTopColor: '#F0F0F0', gap: 20 },
