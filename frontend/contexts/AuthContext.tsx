@@ -61,6 +61,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         headers: { Authorization: `Bearer ${authToken}` },
       });
       setUser(response.data);
+      
+      // Register for push notifications after successful login
+      try {
+        const pushToken = await registerForPushNotificationsAsync();
+        if (pushToken) {
+          await registerPushTokenWithBackend(pushToken, authToken);
+        }
+      } catch (error) {
+        console.log('Push notification setup failed:', error);
+      }
     } catch (error) {
       console.error('Error fetching user:', error);
       // Don't logout automatically, just clear user
