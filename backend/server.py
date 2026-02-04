@@ -185,7 +185,7 @@ async def create_story(
     story_data: StoryCreate,
     authorization: str = Header(None)
 ):
-    """Create a new story"""
+    """Create a new story with multiple media support"""
     current_user = await get_current_user(authorization, db)
     # Calculate expiry date based on duration
     duration_map = {
@@ -200,7 +200,7 @@ async def create_story(
     story_dict = {
         "user_id": str(current_user.id),
         "username": current_user.username,
-        "media_uri": story_data.media_uri,
+        "media_uri": story_data.media_uri,  # List of URIs
         "media_type": story_data.media_type,
         "privacy": story_data.privacy,
         "duration": story_data.duration,
@@ -217,10 +217,6 @@ async def create_story(
     
     result = await db.stories.insert_one(story_dict)
     story_dict["_id"] = str(result.inserted_id)
-    
-    # Convert media_uri list to single string for response
-    if isinstance(story_dict.get('media_uri'), list):
-        story_dict['media_uri'] = story_dict['media_uri'][0] if len(story_dict['media_uri']) > 0 else ""
     
     return Story(**story_dict)
 
