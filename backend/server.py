@@ -661,6 +661,107 @@ async def get_friendship_status(user_id: str, authorization: str = Header(None))
     return {"status": "not_friends"}
 
 
+# ============================================
+# NOTIFICATION ENDPOINTS
+# ============================================
+
+@api_router.post("/notifications/register-token")
+async def register_push_token(token_data: dict, authorization: str = Header(None)):
+    """Register push notification token"""
+    current_user = await get_current_user(authorization, db)
+    
+    push_token = token_data.get("push_token")
+    device_type = token_data.get("device_type", "unknown")
+    
+    # Update or create push token
+    await db.push_tokens.update_one(
+        {"user_id": str(current_user.id)},
+        {
+            "$set": {
+                "push_token": push_token,
+                "device_type": device_type,
+                "updated_at": datetime.utcnow()
+            },
+            "$setOnInsert": {
+                "user_id": str(current_user.id),
+                "created_at": datetime.utcnow()
+            }
+        },
+        upsert=True
+    )
+    
+    return {"message": "Push token registered"}
+
+@api_router.get("/notifications/list")
+async def get_notifications(authorization: str = Header(None)):
+    """Get user notifications"""
+    current_user = await get_current_user(authorization, db)
+    
+    notifications = await db.notifications.find({
+        "user_id": str(current_user.id)
+    }).sort("created_at", -1).limit(50).to_list(50)
+    
+    for notif in notifications:
+        notif['_id'] = str(notif['_id'])
+    
+    return notifications
+
+@api_router.post("/notifications/mark-read/{notification_id}")
+async def mark_notification_read(notification_id: str, authorization: str = Header(None)):
+    """Mark notification as read"""
+    current_user = await get_current_user(authorization, db)
+    
+    await db.notifications.update_one(
+        {
+            "_id": ObjectId(notification_id),
+            "user_id": str(current_user.id)
+        },
+        {"$set": {"read": True}}
+    )
+    
+    return {"message": "Notification marked as read"}
+
+@api_router.post("/notifications/mark-all-read")
+async def mark_all_notifications_read(authorization: str = Header(None)):
+    """Mark all notifications as read"""
+    current_user = await get_current_user(authorization, db)
+    
+    await db.notifications.update_many(
+        {"user_id": str(current_user.id), "read": False},
+        {"$set": {"read": True}}
+    )
+    
+    return {"message": "All notifications marked as read"}
+
+async def send_push_notification(user_id: str, title: str, body: str, data: dict = {}):
+    """Helper function to send push notification"""
+    try:
+        # Save notification to database
+        notification = {
+            "user_id": user_id,
+            "type": data.get("type", "general"),
+            "title": title,
+            "body": body,
+            "data": data,
+            "read": False,
+            "created_at": datetime.utcnow()
+        }
+        await db.notifications.insert_one(notification)
+        
+        # Get user's push token
+        push_token_doc = await db.push_tokens.find_one({"user_id": user_id})
+        
+        if push_token_doc and push_token_doc.get("push_token"):
+            # In production, send via Expo Push API
+            # For now, just log it
+            logger.info(f"Push notification to {user_id}: {title} - {body}")
+            # TODO: Implement actual push sending via Expo Push API
+            # This requires expo-server-sdk-python or HTTP requests to Expo
+            
+    except Exception as e:
+        logger.error(f"Error sending push notification: {e}")
+
+
 
 # Include the router in the main app
 app.include_router(api_router)
