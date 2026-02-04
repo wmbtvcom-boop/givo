@@ -459,12 +459,14 @@ async def send_message(message_data: dict, authorization: str = Header(None)):
 async def send_friend_request(request_data: dict, authorization: str = Header(None)):
     """Send friend request (Love)"""
     current_user = await get_current_user(authorization, db)
-    to_user_id = request_data.get("to_user")
+    to_user_email = request_data.get("to_user")
     
     # Get to_user info
-    to_user = await db.users.find_one({"email": to_user_id})
+    to_user = await db.users.find_one({"email": to_user_email})
     if not to_user:
         raise HTTPException(status_code=404, detail="User not found")
+    
+    to_user_id = str(to_user["_id"])
     
     # Check if already friends
     user1, user2 = sorted([str(current_user.id), to_user_id])
