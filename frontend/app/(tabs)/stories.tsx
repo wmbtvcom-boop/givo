@@ -286,63 +286,67 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
         </TouchableOpacity>
       </View>
 
-      {/* Full Screen Image Modal with Double-Tap Zoom & Swipe */}
-      <Modal visible={showImageModal} transparent={true} animationType="fade" onRequestClose={closeImagePreview}>
-        <View style={{flex: 1, backgroundColor: '#000'}}>
+      {/* Full Screen Media Modal with Pinch-to-Zoom */}
+      <Modal visible={showImageModal} transparent={true} animationType="fade" onRequestClose={closeMediaPreview}>
+        <GestureHandlerRootView style={{flex: 1, backgroundColor: '#000'}}>
           <TouchableOpacity 
             style={{position: 'absolute', top: 50, right: 20, zIndex: 100, backgroundColor: 'rgba(0,0,0,0.8)', borderRadius: 25, padding: 12}}
-            onPress={closeImagePreview}
+            onPress={closeMediaPreview}
           >
             <Ionicons name="close" size={32} color="#FFF" />
           </TouchableOpacity>
           
-          {/* Zoom Instructions */}
-          <View style={{position: 'absolute', top: 50, left: 20, zIndex: 100, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 15, paddingHorizontal: 15, paddingVertical: 8}}>
-            <Text style={{color: '#FFF', fontSize: 12}}>
-              {imageScale === 1 ? 'Çift tıkla = Zoom' : 'Zoom: 2x'}
-            </Text>
-          </View>
-          
-          {imageOnlyArray.length > 0 && (
-            <ScrollView 
-              horizontal 
-              pagingEnabled={imageScale === 1}
-              scrollEnabled={imageScale === 1}
-              showsHorizontalScrollIndicator={false}
-              onMomentumScrollEnd={(e) => {
-                if (imageScale === 1) {
-                  const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
-                  setModalImageIndex(index);
-                }
-              }}
-              style={{flex: 1}}
-            >
-              {imageOnlyArray.map((uri: string, idx: number) => (
-                <TouchableWithoutFeedback key={idx} onPress={handleImageDoubleTap}>
-                  <View style={{width: SCREEN_WIDTH, height: '100%', justifyContent: 'center', alignItems: 'center'}}>
-                    <Image 
-                      source={{ uri }} 
-                      style={{
-                        width: SCREEN_WIDTH * imageScale, 
-                        height: '80%',
-                        transform: [{ scale: imageScale }]
-                      }} 
-                      resizeMode="contain" 
+          <ScrollView 
+            horizontal 
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={(e) => {
+              const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+              setModalMediaIndex(index);
+            }}
+            style={{flex: 1}}
+          >
+            {mediaArray.map((uri: string, idx: number) => {
+              const isVideo = uri.includes('.mp4') || uri.includes('.mov') || uri.includes('video');
+              return (
+                <View key={idx} style={{width: SCREEN_WIDTH, height: '100%', justifyContent: 'center', alignItems: 'center'}}>
+                  {isVideo ? (
+                    <Video
+                      ref={(ref) => { 
+                        if (ref && idx === modalMediaIndex) {
+                          modalVideoRef.current = ref;
+                        }
+                      }}
+                      source={{ uri }}
+                      style={{width: SCREEN_WIDTH, height: '80%'}}
+                      useNativeControls
+                      resizeMode="contain"
+                      shouldPlay={idx === modalMediaIndex}
                     />
-                  </View>
-                </TouchableWithoutFeedback>
-              ))}
-            </ScrollView>
-          )}
+                  ) : (
+                    <PinchGestureHandler onGestureEvent={pinchHandler}>
+                      <Animated.View style={[{width: SCREEN_WIDTH, height: '80%', justifyContent: 'center', alignItems: 'center'}, animatedStyle]}>
+                        <Image 
+                          source={{ uri }} 
+                          style={{width: '100%', height: '100%'}} 
+                          resizeMode="contain" 
+                        />
+                      </Animated.View>
+                    </PinchGestureHandler>
+                  )}
+                </View>
+              );
+            })}
+          </ScrollView>
           
-          {imageOnlyArray.length > 1 && (
+          {mediaArray.length > 1 && (
             <View style={{position: 'absolute', bottom: 50, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.8)', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20}}>
               <Text style={{color: '#FFF', fontSize: 16, fontWeight: '600'}}>
-                {modalImageIndex + 1}/{imageOnlyArray.length}
+                {modalMediaIndex + 1}/{mediaArray.length}
               </Text>
             </View>
           )}
-        </View>
+        </GestureHandlerRootView>
       </Modal>
     </View>
   );
