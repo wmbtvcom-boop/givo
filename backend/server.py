@@ -222,15 +222,32 @@ async def create_story(
 
 @api_router.get("/stories")
 async def get_stories(authorization: str = Header(None)):
-    """Get all stories (respecting privacy settings) with multiple media support"""
+    """Get stories from friends only (respecting privacy settings)"""
     current_user = await get_current_user(authorization, db)
+    user_id = str(current_user.id)
     now = datetime.utcnow()
     
-    # Get public stories and user's own stories
+    # Get user's friends list
+    friendships = await db.friendships.find({
+        "$or": [{"user1": user_id}, {"user2": user_id}]
+    }).to_list(1000)
+    
+    # Extract friend IDs
+    friend_ids = []
+    for friendship in friendships:
+        friend_id = friendship['user2'] if friendship['user1'] == user_id else friendship['user1']
+        friend_ids.append(friend_id)
+    
+    # Get stories from friends and own stories
     stories = await db.stories.find({
-        "$or": [
-            {"privacy": "public", "expires_at": {"$gt": now}},
-            {"user_id": str(current_user.id), "expires_at": {"$gt": now}}
+        "$and": [
+            {
+                "$or": [
+                    {"user_id": {"$in": friend_ids}, "privacy": {"$in": ["public", "friends"]}},
+                    {"user_id": user_id}
+                ]
+            },
+            {"expires_at": {"$gt": now}}
         ]
     }).sort("created_at", -1).to_list(100)
     
