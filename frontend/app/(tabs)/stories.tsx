@@ -435,30 +435,6 @@ export default function Stories() {
     }
   };
 
-  const handleUserProfile = (story: Story) => {
-    setSelectedUser(story);
-    setShowUserProfileModal(true);
-  };
-
-  const handleSendFriendRequest = async () => {
-    if (!token || !selectedUser) return;
-    try {
-      await axios.post(`${BACKEND_URL}/api/friends/request`,
-        { friend_email: selectedUser.username },
-        { headers: { Authorization: `Bearer ${token}` } });
-      Alert.alert('Başarılı', 'Arkadaşlık isteği gönderildi');
-      setShowUserProfileModal(false);
-    } catch (error: any) {
-      console.error('Error sending friend request:', error);
-      Alert.alert('Hata', error.response?.data?.detail || 'İstek gönderilemedi');
-    }
-  };
-
-  const handleChat = () => {
-    setShowUserProfileModal(false);
-    router.push('/(tabs)/chat');
-  };
-
   const loadStories = async () => {
     if (!token) return;
     try {
