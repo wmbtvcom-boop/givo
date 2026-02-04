@@ -96,8 +96,12 @@ export default function Stories() {
     ? stories.filter(s => s.username.toLowerCase().includes(searchQuery.toLowerCase()))
     : stories;
 
-  // Group stories by user
-  const userStories = stories.reduce((acc: any, story) => {
+  // Separate short-term stories (24hr, 48hr) for circles
+  const shortStories = stories.filter(s => s.duration === '24hr' || s.duration === '48hr');
+  const longStories = stories.filter(s => s.duration !== '24hr' && s.duration !== '48hr');
+
+  // Group short stories by user for circles
+  const userStories = shortStories.reduce((acc: any, story) => {
     if (!acc[story.username]) {
       acc[story.username] = [];
     }
@@ -152,8 +156,8 @@ export default function Stories() {
           <View style={{padding: 40, alignItems: 'center'}}>
             <ActivityIndicator size="large" color="#8A2BE2" />
           </View>
-        ) : stories.length > 0 ? (
-          stories.map((story) => (
+        ) : longStories.length > 0 ? (
+          longStories.map((story) => (
             <View key={story._id} style={styles.storyCard}>
               <View style={styles.storyHeader}>
                 <TouchableOpacity 
