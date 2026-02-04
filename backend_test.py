@@ -12,8 +12,8 @@ from datetime import datetime
 BACKEND_URL = "https://givo-mobile-dev.preview.emergentagent.com/api"
 
 # Test user credentials
-TEST_EMAIL = "test@test.com"
-TEST_PASSWORD = "testpassword123"
+TEST_EMAIL = "multitest@test.com"
+TEST_PASSWORD = "testpass123"
 
 # Color codes for output
 GREEN = '\033[92m'
