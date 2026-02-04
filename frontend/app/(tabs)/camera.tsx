@@ -627,7 +627,7 @@ const styles = StyleSheet.create({
   // Right Controls
   rightControls: { position: 'absolute', right: 15, top: 100, gap: 25 },
   rightButton: { alignItems: 'center', justifyContent: 'center', width: 50, height: 50 },
-  previewSlide: { width: 400, height: 400, justifyContent: 'center', alignItems: 'center' },
+  previewSlide: { justifyContent: 'center', alignItems: 'center' },
   pageIndicator: { position: 'absolute', bottom: 10, alignSelf: 'center', flexDirection: 'row', gap: 6 },
   pageDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.5)' },
   pageDotActive: { backgroundColor: '#FFF', width: 24 },
