@@ -35,8 +35,18 @@ const StoryCard = ({ story, user, onLike, onComment }: any) => {
   const mediaArray = Array.isArray(story.media_uri) ? story.media_uri : [story.media_uri];
   const lastTap = useRef<number>(0);
   const videoRefs = useRef<any[]>([]);
+  const scrollViewRef = useRef<any>(null);
 
-  // Stop all videos when component unmounts or modal opens
+  // Pause all videos when component is not visible
+  const pauseAllVideos = () => {
+    videoRefs.current.forEach(ref => {
+      if (ref) {
+        ref.pauseAsync().catch(() => {});
+      }
+    });
+  };
+
+  // Stop all videos when component unmounts
   useEffect(() => {
     return () => {
       videoRefs.current.forEach(ref => {
@@ -56,19 +66,18 @@ const StoryCard = ({ story, user, onLike, onComment }: any) => {
   };
 
   const openImagePreview = (index: number) => {
-    // Stop all videos before opening modal
-    videoRefs.current.forEach(ref => {
-      if (ref) {
-        ref.pauseAsync().catch(() => {});
-      }
-    });
-    setModalImageIndex(index);
+    pauseAllVideos();
+    const imageOnlyArray = mediaArray.filter((uri: string) => !uri.includes('.mp4') && !uri.includes('.mov') && !uri.includes('video'));
+    const imageIndex = imageOnlyArray.findIndex((uri: string) => uri === mediaArray[index]);
+    setModalImageIndex(imageIndex >= 0 ? imageIndex : 0);
     setShowImageModal(true);
   };
 
   const closeImagePreview = () => {
     setShowImageModal(false);
   };
+
+  const imageOnlyArray = mediaArray.filter((uri: string) => !uri.includes('.mp4') && !uri.includes('.mov') && !uri.includes('video'));
 
   return (
     <View style={styles.storyCard}>
