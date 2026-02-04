@@ -167,7 +167,7 @@ def test_send_friend_request():
     try:
         response = requests.post(f"{BACKEND_URL}/friends/request", 
             headers={"Authorization": f"Bearer {user1_token}"},
-            json={"to_user": user2_id}
+            json={"to_user": USER2_EMAIL}  # Use email, not user_id
         )
         
         if response.status_code == 200:
