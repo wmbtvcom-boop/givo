@@ -436,6 +436,7 @@ export default function Stories() {
               user={user}
               onLike={handleLike}
               onComment={(s) => { setSelectedStory(s); setShowCommentModal(true); }}
+              allVideoRefs={allVideoRefs}
             />
           ))
         ) : (
