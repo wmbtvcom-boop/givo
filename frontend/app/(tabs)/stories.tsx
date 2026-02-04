@@ -66,28 +66,55 @@ const StoryCard = ({ story, user, onLike, onComment }: any) => {
             pagingEnabled 
             showsHorizontalScrollIndicator={false}
             onMomentumScrollEnd={(e) => {
-              const index = Math.round(e.nativeEvent.contentOffset.x / e.nativeEvent.layoutMeasurement.width);
+              const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
               setCurrentMediaIndex(index);
             }}
             style={{width: '100%', height: '100%'}}
           >
-            {mediaArray.map((uri: string, idx: number) => (
-              <TouchableWithoutFeedback key={idx} onPress={handleDoubleTap}>
-                <Image 
-                  source={{ uri }} 
-                  style={{width: 390, height: 300}} 
-                  resizeMode="cover" 
-                />
-              </TouchableWithoutFeedback>
-            ))}
+            {mediaArray.map((uri: string, idx: number) => {
+              const isVideo = uri.includes('.mp4') || uri.includes('.mov') || uri.includes('video');
+              return (
+                <View key={idx} style={{width: SCREEN_WIDTH - 40}}>
+                  <TouchableWithoutFeedback onPress={handleDoubleTap}>
+                    <View style={{width: '100%', height: 300}}>
+                      {isVideo ? (
+                        <Video
+                          source={{ uri }}
+                          style={{width: '100%', height: '100%'}}
+                          useNativeControls
+                          resizeMode="contain"
+                          isLooping
+                        />
+                      ) : (
+                        <Image 
+                          source={{ uri }} 
+                          style={{width: '100%', height: '100%'}} 
+                          resizeMode="cover" 
+                        />
+                      )}
+                    </View>
+                  </TouchableWithoutFeedback>
+                </View>
+              );
+            })}
           </ScrollView>
         ) : (
           <TouchableWithoutFeedback onPress={handleDoubleTap}>
-            <Image 
-              source={{ uri: mediaArray[0] }} 
-              style={styles.mediaImage} 
-              resizeMode="cover" 
-            />
+            {mediaArray[0]?.includes('.mp4') || mediaArray[0]?.includes('.mov') || mediaArray[0]?.includes('video') ? (
+              <Video
+                source={{ uri: mediaArray[0] }}
+                style={styles.mediaImage}
+                useNativeControls
+                resizeMode="contain"
+                isLooping
+              />
+            ) : (
+              <Image 
+                source={{ uri: mediaArray[0] }} 
+                style={styles.mediaImage} 
+                resizeMode="cover" 
+              />
+            )}
           </TouchableWithoutFeedback>
         )}
         
