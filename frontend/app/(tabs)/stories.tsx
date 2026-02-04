@@ -504,7 +504,11 @@ export default function Stories() {
 
   const handleChatWithUser = () => {
     setShowUserProfileModal(false);
-    router.push('/(tabs)/chat');
+    // Navigate to chat with selected user's conversation
+    router.push({
+      pathname: '/(tabs)/chat',
+      params: { userId: selectedUser.user_id, username: selectedUser.username }
+    });
   };
 
   const submitComment = async () => {
