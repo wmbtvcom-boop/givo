@@ -127,6 +127,9 @@ backend:
       - working: true
         agent: "testing"
         comment: "COMPREHENSIVE BACKEND TESTING - All 15 backend APIs tested. Story Create API working perfectly. Fixed ObjectId serialization issue by converting ObjectId to string before returning response. Multi-image story creation tested successfully with 2 images."
+      - working: true
+        agent: "testing"
+        comment: "MULTI-MEDIA STORY TESTING - Created story with 3 images successfully. All 3 image URLs (Unsplash photos) properly stored and returned as array. media_uri field correctly implemented as List[str]. Story fields verified: media_type='photo', privacy='public', duration='24hr', comment='3 resimli test hikayesi!'. All URLs match expected values."
 
   - task: "Story Get API"
     implemented: true
