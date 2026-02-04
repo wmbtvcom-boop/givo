@@ -109,7 +109,7 @@ export default function Profile() {
         </View>
       </LinearGradient>
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView style={styles.content} contentContainerStyle={{paddingBottom: 100}} showsVerticalScrollIndicator={false}>
         {/* Campaign Card */}
         {user?.has_campaign && (
           <Animatable.View animation="fadeInUp" duration={800} style={styles.campaignCard}>
