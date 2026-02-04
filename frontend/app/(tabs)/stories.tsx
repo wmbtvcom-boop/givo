@@ -85,10 +85,37 @@ export default function Stories() {
   const [viewingStories, setViewingStories] = useState<Story[]>([]);
   const [selectedStory, setSelectedStory] = useState<Story | null>(null);
   const [selectedUserProfile, setSelectedUserProfile] = useState<any>(null);
+  const [friendshipStatus, setFriendshipStatus] = useState<string>('');
+  const [friendRequestId, setFriendRequestId] = useState<string>('');
   const [commentText, setCommentText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [showMenu, setShowMenu] = useState<string | null>(null);
   const lastTap = useRef<{[key: string]: number}>({});
+
+  useEffect(() => {
+    if (user && token) loadStories();
+  }, [user, token]);
+
+  useEffect(() => {
+    if (selectedUserProfile && token) {
+      loadFriendshipStatus();
+    }
+  }, [selectedUserProfile]);
+
+  const loadFriendshipStatus = async () => {
+    if (!token || !selectedUserProfile?.user_id) return;
+    try {
+      const response = await axios.get(`${BACKEND_URL}/api/friends/status/${selectedUserProfile.user_id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setFriendshipStatus(response.data.status);
+      if (response.data.request_id) {
+        setFriendRequestId(response.data.request_id);
+      }
+    } catch (error) {
+      console.error('Error loading friendship status:', error);
+    }
+  };
 
   useEffect(() => {
     if (user && token) loadStories();
