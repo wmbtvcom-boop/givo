@@ -106,7 +106,9 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, onUserProfile, al
             <Ionicons name="person" size={20} color="#8A2BE2" />
           </View>
           <View>
-            <Text style={styles.username}>@{story.username}</Text>
+            <TouchableOpacity onPress={() => onUserProfile && onUserProfile(story)}>
+              <Text style={styles.username}>@{story.username}</Text>
+            </TouchableOpacity>
             {mediaArray.length > 1 && (
               <Text style={{fontSize: 11, color: '#999'}}>
                 {mediaArray.length} medya
