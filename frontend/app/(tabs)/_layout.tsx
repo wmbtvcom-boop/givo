@@ -76,7 +76,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="camera"
         options={{
-          href: null,  // Hide from tabs - accessible via "Your Story" button
+          href: null,  // Hide from tabs
+          tabBarStyle: { display: 'none' },  // Hide bottom bar when camera is open
         }}
       />
       <Tabs.Screen
