@@ -147,7 +147,7 @@ export default function Stories() {
         ))}
       </ScrollView>
 
-      <ScrollView style={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadStories(); }} tintColor="#8A2BE2" />}>
+      <ScrollView style={styles.content} contentContainerStyle={{paddingTop: 20}} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadStories(); }} tintColor="#8A2BE2" />}>
         {loading ? (
           <View style={{padding: 40, alignItems: 'center'}}>
             <ActivityIndicator size="large" color="#8A2BE2" />
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
   storyCircleText: { fontSize: 12, color: '#333', maxWidth: 70, textAlign: 'center' },
   
   content: { flex: 1 },
-  storyCard: { backgroundColor: '#FFF', marginHorizontal: 20, marginBottom: 20, borderRadius: 15, overflow: 'hidden', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 4 },
+  storyCard: { backgroundColor: '#FFF', marginHorizontal: 20, marginBottom: 15, borderRadius: 15, overflow: 'hidden', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 4 },
   storyHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 15 },
   userInfo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F0F0F0', justifyContent: 'center', alignItems: 'center' },
@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
   menu: { backgroundColor: '#FFF', marginHorizontal: 15, marginBottom: 10, borderRadius: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 5, elevation: 3 },
   menuItem: { flexDirection: 'row', alignItems: 'center', padding: 12, gap: 10, borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
   menuText: { fontSize: 15, color: '#333' },
-  mediaContainer: { width: '100%', height: 200, backgroundColor: '#000', justifyContent: 'center', alignItems: 'center' },
+  mediaContainer: { width: '100%', height: 180, backgroundColor: '#000', justifyContent: 'center', alignItems: 'center' },
   mediaImage: { width: '100%', height: '100%' },
   comment: { padding: 15, fontSize: 14, color: '#333' },
   actions: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 15, paddingVertical: 12, borderTopWidth: 1, borderTopColor: '#F0F0F0', gap: 20 },
