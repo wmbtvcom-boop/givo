@@ -148,6 +148,9 @@ backend:
       - working: true
         agent: "testing"
         comment: "FINAL TESTING COMPLETE - Retrieved 28 stories successfully with updated multi-image support. Privacy filtering working correctly. All required fields present including media_uri as list. Stories sorted by created_at descending. All created test stories found in response."
+      - working: true
+        agent: "testing"
+        comment: "MULTI-MEDIA STORY TESTING - Retrieved 16 stories successfully. Found multi-image story with 3 images. media_uri correctly returned as array with all 3 Unsplash URLs. Privacy filtering working (public stories visible). All story fields present and correct. Stories sorted by created_at descending."
 
   - task: "Story Like API"
     implemented: true
