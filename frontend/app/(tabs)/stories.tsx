@@ -306,6 +306,8 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F5F5F5' },
   header: { paddingTop: 50, paddingBottom: 20, paddingHorizontal: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   headerTitle: { fontSize: 24, fontWeight: 'bold', color: '#FFF' },
+  headerActions: { flexDirection: 'row', gap: 10 },
+  headerBtn: { padding: 8 },
   searchBtn: { padding: 8 },
   
   storyCircles: { paddingVertical: 10, paddingHorizontal: 10, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#F0F0F0', maxHeight: 110 },
