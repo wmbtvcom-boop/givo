@@ -30,7 +30,7 @@ interface Story {
 // Story Card Component - separate to manage its own state
 const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, registerVideoRef }: any) => {
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
-  const [showImageModal, setShowImageModal] = useState(false);
+  const [showMediaModal, setShowMediaModal] = useState(false);
   const [modalMediaIndex, setModalMediaIndex] = useState(0);
   const [showMenu, setShowMenu] = useState(false);
   const mediaArray = Array.isArray(story.media_uri) ? story.media_uri : [story.media_uri];
@@ -39,7 +39,7 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
   const modalVideoRef = useRef<any>(null);
   const scrollViewRef = useRef<any>(null);
 
-  // Pause all videos when component is not visible
+  // Pause all videos
   const pauseAllVideos = () => {
     videoRefs.current.forEach(ref => {
       if (ref) {
@@ -76,14 +76,14 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
   const openMediaPreview = (index: number) => {
     pauseAllVideos();
     setModalMediaIndex(index);
-    setShowImageModal(true);
+    setShowMediaModal(true);
   };
 
   const closeMediaPreview = () => {
     if (modalVideoRef.current) {
       modalVideoRef.current.stopAsync().catch(() => {});
     }
-    setShowImageModal(false);
+    setShowMediaModal(false);
   };
 
   return (
