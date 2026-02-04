@@ -280,7 +280,7 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, onUserProfile, al
         </TouchableOpacity>
       </View>
 
-      {/* Full Screen Media Modal - Simple Viewer */}
+      {/* Full Screen Media Modal with Double-Tap Zoom */}
       <Modal visible={showMediaModal} transparent={true} animationType="fade" onRequestClose={closeMediaPreview}>
         <View style={{flex: 1, backgroundColor: '#000'}}>
           <TouchableOpacity 
@@ -290,16 +290,25 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, onUserProfile, al
             <Ionicons name="close" size={32} color="#FFF" />
           </TouchableOpacity>
           
+          <View style={{position: 'absolute', top: 50, left: 20, zIndex: 100, backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 15, paddingHorizontal: 15, paddingVertical: 8}}>
+            <Text style={{color: '#FFF', fontSize: 12, fontWeight: '500'}}>
+              {imageScale === 1 ? 'Çift tıkla = Zoom' : 'Zoom: 2.5x'}
+            </Text>
+          </View>
+          
           {mediaArray.length > 0 && (
             <ScrollView 
               horizontal 
-              pagingEnabled
+              pagingEnabled={imageScale === 1}
+              scrollEnabled={imageScale === 1}
               showsHorizontalScrollIndicator={false}
               onMomentumScrollEnd={(e) => {
-                const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
-                setModalMediaIndex(index);
-                if (modalVideoRef.current) {
-                  modalVideoRef.current.pauseAsync().catch(() => {});
+                if (imageScale === 1) {
+                  const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+                  setModalMediaIndex(index);
+                  if (modalVideoRef.current) {
+                    modalVideoRef.current.pauseAsync().catch(() => {});
+                  }
                 }
               }}
               style={{flex: 1}}
@@ -321,7 +330,11 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, onUserProfile, al
                       <TouchableWithoutFeedback onPress={handleImageDoubleTap}>
                         <Image 
                           source={{ uri }} 
-                          style={{width: SCREEN_WIDTH * imageScale, height: '80%', transform: [{scale: imageScale}]}} 
+                          style={{
+                            width: SCREEN_WIDTH * imageScale, 
+                            height: '80%',
+                            transform: [{ scale: imageScale }]
+                          }} 
                           resizeMode="contain" 
                         />
                       </TouchableWithoutFeedback>
