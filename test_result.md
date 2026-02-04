@@ -670,7 +670,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "All backend APIs including new Friend and Notification systems tested and working"
+    - "Story Delete API - needs implementation"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
