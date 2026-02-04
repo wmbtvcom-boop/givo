@@ -190,7 +190,7 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
               const isVideo = uri.includes('.mp4') || uri.includes('.mov') || uri.includes('video');
               return (
                 <View key={idx} style={{width: SCREEN_WIDTH - 40, height: 300}}>
-                  <TouchableWithoutFeedback onPress={() => isVideo ? handleDoubleTap() : openImagePreview(idx)}>
+                  <TouchableWithoutFeedback onPress={() => openMediaPreview(idx)}>
                     <View style={{width: '100%', height: '100%'}}>
                       {isVideo ? (
                         <Video
