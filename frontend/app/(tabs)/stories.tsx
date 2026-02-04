@@ -28,13 +28,15 @@ interface Story {
 }
 
 // Story Card Component - separate to manage its own state
-const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, registerVideoRef }: any) => {
+const StoryCard = ({ story, user, onLike, onComment, onDelete, onUserProfile, allVideoRefs, registerVideoRef }: any) => {
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
   const [showMediaModal, setShowMediaModal] = useState(false);
   const [modalMediaIndex, setModalMediaIndex] = useState(0);
   const [showMenu, setShowMenu] = useState(false);
+  const [imageScale, setImageScale] = useState(1);
   const mediaArray = Array.isArray(story.media_uri) ? story.media_uri : [story.media_uri];
   const lastTap = useRef<number>(0);
+  const lastImageTap = useRef<number>(0);
   const videoRefs = useRef<any[]>([]);
   const modalVideoRef = useRef<any>(null);
   const scrollViewRef = useRef<any>(null);
@@ -73,9 +75,18 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
     lastTap.current = now;
   };
 
+  const handleImageDoubleTap = () => {
+    const now = Date.now();
+    if (lastImageTap.current && now - lastImageTap.current < 300) {
+      setImageScale(imageScale === 1 ? 2.5 : 1);
+    }
+    lastImageTap.current = now;
+  };
+
   const openMediaPreview = (index: number) => {
     pauseAllVideos();
     setModalMediaIndex(index);
+    setImageScale(1);
     setShowMediaModal(true);
   };
 
@@ -83,6 +94,7 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
     if (modalVideoRef.current) {
       modalVideoRef.current.stopAsync().catch(() => {});
     }
+    setImageScale(1);
     setShowMediaModal(false);
   };
 
