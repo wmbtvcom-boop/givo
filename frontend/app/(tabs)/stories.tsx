@@ -159,7 +159,14 @@ const StoryCard = ({ story, user, onLike, onComment, allVideoRefs }: any) => {
             <View style={{width: '100%', height: 300}}>
               {mediaArray[0]?.includes('.mp4') || mediaArray[0]?.includes('.mov') || mediaArray[0]?.includes('video') ? (
                 <Video
-                  ref={(ref) => { if (ref) videoRefs.current[0] = ref; }}
+                  ref={(ref) => { 
+                    if (ref) {
+                      videoRefs.current[0] = ref;
+                      if (allVideoRefs && !allVideoRefs.current.includes(ref)) {
+                        allVideoRefs.current.push(ref);
+                      }
+                    }
+                  }}
                   source={{ uri: mediaArray[0] }}
                   style={styles.mediaImage}
                   useNativeControls
