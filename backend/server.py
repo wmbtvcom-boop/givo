@@ -260,6 +260,27 @@ async def get_stories(authorization: str = Header(None)):
     
     return [Story(**story) for story in stories]
 
+@api_router.get("/stories/public")
+async def get_public_stories(authorization: str = Header(None)):
+    """Get all public stories for Home feed"""
+    current_user = await get_current_user(authorization, db)
+    now = datetime.utcnow()
+    
+    # Get all public stories that haven't expired
+    stories = await db.stories.find({
+        "privacy": "public",
+        "expires_at": {"$gt": now}
+    }).sort("created_at", -1).to_list(100)
+    
+    # Convert ObjectId to string
+    for story in stories:
+        story['_id'] = str(story['_id'])
+        # Ensure media_uri is always a list
+        if not isinstance(story.get('media_uri'), list):
+            story['media_uri'] = [story['media_uri']] if story.get('media_uri') else []
+    
+    return [Story(**story) for story in stories]
+
 @api_router.post("/stories/{story_id}/like")
 async def like_story(story_id: str, authorization: str = Header(None)):
     """Like a story"""
