@@ -515,6 +515,14 @@ async def send_friend_request(request_data: dict, authorization: str = Header(No
     
     await db.friend_requests.insert_one(friend_request)
     
+    # Send push notification
+    await send_push_notification(
+        to_user_id,
+        "Yeni Arkadaşlık İsteği! 💜",
+        f"@{current_user.username} seni arkadaş olarak eklemek istiyor",
+        {"type": "friend_request", "from_user": str(current_user.id), "from_username": current_user.username}
+    )
+    
     return {"message": "Friend request sent"}
 
 @api_router.post("/friends/accept/{request_id}")
