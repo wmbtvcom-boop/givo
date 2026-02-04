@@ -10,6 +10,54 @@ import * as Animatable from 'react-native-animatable';
 
 const BACKEND_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
 
+
+// Story Viewer Modal Component
+const StoryViewerModal = ({ 
+  visible, 
+  stories, 
+  onClose 
+}: { 
+  visible: boolean; 
+  stories: Story[]; 
+  onClose: () => void;
+}) => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  if (!visible || stories.length === 0) return null;
+
+  const currentStory = stories[currentIndex];
+
+  return (
+    <Modal visible={visible} animationType="fade">
+      <View style={{flex: 1, backgroundColor: '#000'}}>
+        <TouchableWithoutFeedback onPress={onClose}>
+          <View style={{position: 'absolute', top: 50, right: 20, zIndex: 10}}>
+            <Ionicons name="close" size={32} color="#FFF" />
+          </View>
+        </TouchableWithoutFeedback>
+        
+        <Image source={{ uri: currentStory.media_uri }} style={{width: '100%', height: '100%'}} resizeMode="contain" />
+        
+        <LinearGradient colors={['rgba(0,0,0,0.8)', 'transparent']} style={{position: 'absolute', top: 0, left: 0, right: 0, paddingTop: 50, paddingHorizontal: 20, paddingBottom: 20}}>
+          <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
+            <View style={{width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFF', justifyContent: 'center', alignItems: 'center'}}>
+              <Ionicons name="person" size={20} color="#8A2BE2" />
+            </View>
+            <Text style={{fontSize: 16, fontWeight: 'bold', color: '#FFF'}}>@{currentStory.username}</Text>
+          </View>
+        </LinearGradient>
+        
+        {currentStory.comment && (
+          <LinearGradient colors={['transparent', 'rgba(0,0,0,0.8)']} style={{position: 'absolute', bottom: 0, left: 0, right: 0, padding: 20}}>
+            <Text style={{fontSize: 15, color: '#FFF'}}>{currentStory.comment}</Text>
+          </LinearGradient>
+        )}
+      </View>
+    </Modal>
+  );
+};
+
+
 interface Story {
   _id: string;
   user_id: string;
@@ -33,6 +81,8 @@ export default function Stories() {
   const [showCommentModal, setShowCommentModal] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [showStoryViewer, setShowStoryViewer] = useState(false);
+  const [viewingStories, setViewingStories] = useState<Story[]>([]);
   const [selectedStory, setSelectedStory] = useState<Story | null>(null);
   const [selectedUserProfile, setSelectedUserProfile] = useState<any>(null);
   const [commentText, setCommentText] = useState('');
@@ -134,8 +184,8 @@ export default function Stories() {
             key={index} 
             style={styles.storyCircleItem}
             onPress={() => {
-              setSelectedUserProfile({ username, user_id: userStories[username][0].user_id });
-              setShowProfileModal(true);
+              setViewingStories(userStories[username]);
+              setShowStoryViewer(true);
             }}
           >
             <LinearGradient 
@@ -178,6 +228,15 @@ export default function Stories() {
               {showMenu === story._id && (
                 <View style={styles.menu}>
                   {story.user_id === user?.email ? (
+
+
+      {/* Story Viewer */}
+      <StoryViewerModal 
+        visible={showStoryViewer}
+        stories={viewingStories}
+        onClose={() => setShowStoryViewer(false)}
+      />
+
                     <TouchableOpacity style={styles.menuItem} onPress={() => Alert.alert('Delete', 'Hikaye silinecek')}>
                       <Ionicons name="trash-outline" size={20} color="#FF3B30" />
                       <Text style={[styles.menuText, {color: '#FF3B30'}]}>Delete</Text>
