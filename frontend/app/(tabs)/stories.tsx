@@ -128,9 +128,14 @@ export default function Stories() {
     <View style={styles.container}>
       <LinearGradient colors={['#8A2BE2', '#4169E1']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.header}>
         <Text style={styles.headerTitle}>Hikayeler</Text>
-        <TouchableOpacity onPress={() => setShowSearchModal(true)} style={styles.searchBtn}>
-          <Ionicons name="search" size={24} color="#FFF" />
-        </TouchableOpacity>
+        <View style={styles.headerActions}>
+          <TouchableOpacity onPress={() => router.push('/(tabs)/friends')} style={styles.headerBtn}>
+            <Ionicons name="people" size={24} color="#FFF" />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => setShowSearchModal(true)} style={styles.headerBtn}>
+            <Ionicons name="search" size={24} color="#FFF" />
+          </TouchableOpacity>
+        </View>
       </LinearGradient>
 
       {/* Story Circles */}
