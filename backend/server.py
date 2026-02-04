@@ -412,6 +412,25 @@ async def view_story(story_id: str, authorization: str = Header(None)):
     
     return {"message": "Story viewed"}
 
+@api_router.delete("/stories/{story_id}")
+async def delete_story(story_id: str, authorization: str = Header(None)):
+    """Delete a story (only owner can delete)"""
+    current_user = await get_current_user(authorization, db)
+    
+    # Find story
+    story = await db.stories.find_one({"_id": ObjectId(story_id)})
+    if not story:
+        raise HTTPException(status_code=404, detail="Story not found")
+    
+    # Verify ownership
+    if story["user_id"] != str(current_user.id):
+        raise HTTPException(status_code=403, detail="Not authorized to delete this story")
+    
+    # Delete story
+    await db.stories.delete_one({"_id": ObjectId(story_id)})
+    
+    return {"message": "Story deleted successfully"}
+
 @api_router.get("/chat/messages/{other_user_id}")
 async def get_messages(other_user_id: str, authorization: str = Header(None)):
     """Get messages with specific user"""
