@@ -657,4 +657,31 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 15, paddingVertical: 12, borderTopWidth: 1, borderTopColor: '#F0F0F0', gap: 20 },
   actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   actionText: { fontSize: 14, color: '#666', fontWeight: '600' },
+  
+  menuDropdown: { 
+    position: 'absolute', 
+    top: 50, 
+    right: 15, 
+    backgroundColor: '#FFF', 
+    borderRadius: 12, 
+    shadowColor: '#000', 
+    shadowOffset: { width: 0, height: 2 }, 
+    shadowOpacity: 0.25, 
+    shadowRadius: 8, 
+    elevation: 5,
+    zIndex: 1000,
+    minWidth: 150
+  },
+  menuItem: { 
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    gap: 12, 
+    paddingHorizontal: 16, 
+    paddingVertical: 14,
+    borderBottomWidth: 0
+  },
+  menuText: { 
+    fontSize: 15, 
+    fontWeight: '500' 
+  },
 });
