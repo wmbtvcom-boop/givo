@@ -33,7 +33,6 @@ const StoryCard = ({ story, user, onLike, onComment, onDelete, allVideoRefs, reg
   const [showImageModal, setShowImageModal] = useState(false);
   const [modalMediaIndex, setModalMediaIndex] = useState(0);
   const [showMenu, setShowMenu] = useState(false);
-  const scale = useSharedValue(1);
   const mediaArray = Array.isArray(story.media_uri) ? story.media_uri : [story.media_uri];
   const lastTap = useRef<number>(0);
   const videoRefs = useRef<any[]>([]);
