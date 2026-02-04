@@ -169,22 +169,69 @@ export default function Stories() {
             <ActivityIndicator size="large" color="#8A2BE2" />
           </View>
         ) : stories.length > 0 ? (
-          stories.map((story) => (
+          stories.map((story) => {
+            const mediaArray = Array.isArray(story.media_uri) ? story.media_uri : [story.media_uri];
+            const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
+            
+            return (
             <View key={story._id} style={styles.storyCard}>
               <View style={styles.storyHeader}>
                 <View style={styles.userInfo}>
                   <View style={styles.avatar}>
                     <Ionicons name="person" size={20} color="#8A2BE2" />
                   </View>
-                  <Text style={styles.username}>@{story.username}</Text>
+                  <View>
+                    <Text style={styles.username}>@{story.username}</Text>
+                    {mediaArray.length > 1 && (
+                      <Text style={{fontSize: 11, color: '#999'}}>
+                        {mediaArray.length} medya
+                      </Text>
+                    )}
+                  </View>
                 </View>
               </View>
 
-              <TouchableWithoutFeedback onPress={() => handleDoubleTap(story._id)}>
-                <View style={styles.mediaContainer}>
-                  <Image source={{ uri: story.media_uri }} style={styles.mediaImage} resizeMode="cover" />
-                </View>
-              </TouchableWithoutFeedback>
+              <View style={styles.mediaContainer}>
+                {mediaArray.length > 1 ? (
+                  <ScrollView 
+                    horizontal 
+                    pagingEnabled 
+                    showsHorizontalScrollIndicator={false}
+                    onMomentumScrollEnd={(e) => {
+                      const index = Math.round(e.nativeEvent.contentOffset.x / e.nativeEvent.layoutMeasurement.width);
+                      setCurrentMediaIndex(index);
+                    }}
+                    style={{width: '100%', height: '100%'}}
+                  >
+                    {mediaArray.map((uri, idx) => (
+                      <TouchableWithoutFeedback key={idx} onPress={() => handleDoubleTap(story._id)}>
+                        <Image 
+                          source={{ uri }} 
+                          style={{width: 390, height: 300}} 
+                          resizeMode="cover" 
+                        />
+                      </TouchableWithoutFeedback>
+                    ))}
+                  </ScrollView>
+                ) : (
+                  <TouchableWithoutFeedback onPress={() => handleDoubleTap(story._id)}>
+                    <Image 
+                      source={{ uri: mediaArray[0] }} 
+                      style={styles.mediaImage} 
+                      resizeMode="cover" 
+                    />
+                  </TouchableWithoutFeedback>
+                )}
+                
+                {/* Media counter for multiple images */}
+                {mediaArray.length > 1 && (
+                  <View style={styles.mediaCounter}>
+                    <Text style={styles.mediaCounterText}>
+                      {currentMediaIndex + 1}/{mediaArray.length}
+                    </Text>
+                  </View>
+                )}
+              </View>
 
               {story.comment && <Text style={styles.comment}>{story.comment}</Text>}
 
@@ -216,7 +263,8 @@ export default function Stories() {
                 </TouchableOpacity>
               </View>
             </View>
-          ))
+            );
+          })
         ) : (
           <View style={{alignItems: 'center', paddingVertical: 60}}>
             <Ionicons name="sparkles-outline" size={80} color="#8A2BE2" />
