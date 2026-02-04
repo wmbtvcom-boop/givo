@@ -73,8 +73,8 @@ class ResetCode(BaseModel):
 
 
 class StoryCreate(BaseModel):
-    media_uri: str  # Single media URI
-    media_type: str  # 'photo' or 'video'
+    media_uri: List[str]  # Multiple media URIs (list of images/videos)
+    media_type: str  # 'photo' or 'video' or 'mixed'
     privacy: str  # 'public', 'friends', 'private'
     duration: str  # '24hr', '48hr', '1week', '1month', '1year'
     budget: Optional[float] = None
@@ -84,7 +84,7 @@ class Story(BaseModel):
     id: Optional[PyObjectId] = Field(alias="_id", default=None)
     user_id: str
     username: str
-    media_uri: str  # Single media URI
+    media_uri: List[str]  # Multiple media URIs
     media_type: str
     privacy: str
     duration: str
