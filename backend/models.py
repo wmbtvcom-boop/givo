@@ -159,3 +159,31 @@ class Friendship(BaseModel):
         arbitrary_types_allowed = True
         json_encoders = {ObjectId: str}
 
+class PushToken(BaseModel):
+    id: Optional[PyObjectId] = Field(alias="_id", default=None)
+    user_id: str  # user email
+    push_token: str
+    device_type: str  # 'ios' or 'android'
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+    class Config:
+        populate_by_name = True
+        arbitrary_types_allowed = True
+        json_encoders = {ObjectId: str}
+
+class Notification(BaseModel):
+    id: Optional[PyObjectId] = Field(alias="_id", default=None)
+    user_id: str  # recipient
+    type: str  # 'friend_request', 'message', 'story_like', 'comment', etc.
+    title: str
+    body: str
+    data: dict = {}
+    read: bool = False
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+    class Config:
+        populate_by_name = True
+        arbitrary_types_allowed = True
+        json_encoders = {ObjectId: str}
+
