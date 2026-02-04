@@ -403,6 +403,13 @@ export default function Stories() {
           </ScrollView>
         </View>
       </Modal>
+
+      {/* Story Viewer */}
+      <StoryViewerModal 
+        visible={showStoryViewer}
+        stories={viewingStories}
+        onClose={() => setShowStoryViewer(false)}
+      />
     </View>
   );
 }
