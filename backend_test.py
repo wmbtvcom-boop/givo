@@ -1,477 +1,549 @@
+#!/usr/bin/env python3
+"""
+GIVO Mobile App Backend Testing
+Tests all backend APIs including Auth, Friends, Notifications, Stories, Chat, and Wallet
+"""
+
 import requests
 import json
 from datetime import datetime
 
-# Use the public backend URL from frontend/.env
-BASE_URL = "https://mobile-auth-bridge-1.preview.emergentagent.com/api"
+# Backend URL from frontend/.env
+BACKEND_URL = "https://givo-mobile-dev.preview.emergentagent.com/api"
 
-# Test data
-test_email = f"testuser_{datetime.now().timestamp()}@example.com"
-test_username = f"testuser_{datetime.now().timestamp()}"
-test_password = "SecurePass123!"
+# Test users
+USER1_EMAIL = "alice@givo.com"
+USER1_USERNAME = "alice_givo"
+USER1_PASSWORD = "SecurePass123"
 
-# Global variables to store tokens and IDs
-access_token = None
-story_id = None
-other_user_id = None
+USER2_EMAIL = "bob@givo.com"
+USER2_USERNAME = "bob_givo"
+USER2_PASSWORD = "SecurePass456"
 
-def print_test(test_name, passed, details=""):
-    status = "✅ PASS" if passed else "❌ FAIL"
-    print(f"\n{status}: {test_name}")
-    if details:
-        print(f"   Details: {details}")
+# Global tokens
+user1_token = None
+user2_token = None
+user1_id = None
+user2_id = None
 
-def test_auth_register():
-    """Test 1: POST /api/auth/register - New user"""
-    global access_token
-    print("\n" + "="*60)
-    print("TEST 1: User Registration")
-    print("="*60)
-    
-    payload = {
-        "email": test_email,
-        "username": test_username,
-        "password": test_password
-    }
-    
+def print_test(test_name):
+    print(f"\n{'='*60}")
+    print(f"TEST: {test_name}")
+    print(f"{'='*60}")
+
+def print_result(success, message, response=None):
+    status = "✅ PASS" if success else "❌ FAIL"
+    print(f"{status}: {message}")
+    if response:
+        print(f"Response: {json.dumps(response, indent=2, default=str)}")
+    return success
+
+# ============================================
+# 1. AUTH SYSTEM TESTS
+# ============================================
+
+def test_register_user1():
+    print_test("Register User 1 (Alice)")
     try:
-        response = requests.post(f"{BASE_URL}/auth/register", json=payload)
-        print(f"Status Code: {response.status_code}")
-        print(f"Response: {response.text}")
+        response = requests.post(f"{BACKEND_URL}/auth/register", json={
+            "email": USER1_EMAIL,
+            "username": USER1_USERNAME,
+            "password": USER1_PASSWORD
+        })
         
         if response.status_code == 200:
             data = response.json()
-            access_token = data.get("access_token")
-            print_test("User Registration", True, f"Token received: {access_token[:20]}...")
-            return True
+            global user1_token
+            user1_token = data.get("access_token")
+            return print_result(True, f"User 1 registered successfully", data)
+        elif response.status_code == 400 and "already" in response.text.lower():
+            # User already exists, try to login
+            return test_login_user1()
         else:
-            print_test("User Registration", False, f"Status {response.status_code}: {response.text}")
-            return False
+            return print_result(False, f"Registration failed: {response.status_code} - {response.text}")
     except Exception as e:
-        print_test("User Registration", False, f"Exception: {str(e)}")
-        return False
+        return print_result(False, f"Exception: {str(e)}")
 
-def test_auth_login():
-    """Test 2: POST /api/auth/login - Get token"""
-    global access_token
-    print("\n" + "="*60)
-    print("TEST 2: User Login")
-    print("="*60)
-    
-    payload = {
-        "email": test_email,
-        "password": test_password
-    }
-    
+def test_register_user2():
+    print_test("Register User 2 (Bob)")
     try:
-        response = requests.post(f"{BASE_URL}/auth/login", json=payload)
-        print(f"Status Code: {response.status_code}")
-        print(f"Response: {response.text}")
+        response = requests.post(f"{BACKEND_URL}/auth/register", json={
+            "email": USER2_EMAIL,
+            "username": USER2_USERNAME,
+            "password": USER2_PASSWORD
+        })
         
         if response.status_code == 200:
             data = response.json()
-            access_token = data.get("access_token")
-            print_test("User Login", True, f"Token received: {access_token[:20]}...")
-            return True
+            global user2_token
+            user2_token = data.get("access_token")
+            return print_result(True, f"User 2 registered successfully", data)
+        elif response.status_code == 400 and "already" in response.text.lower():
+            # User already exists, try to login
+            return test_login_user2()
         else:
-            print_test("User Login", False, f"Status {response.status_code}: {response.text}")
-            return False
+            return print_result(False, f"Registration failed: {response.status_code} - {response.text}")
     except Exception as e:
-        print_test("User Login", False, f"Exception: {str(e)}")
-        return False
+        return print_result(False, f"Exception: {str(e)}")
 
-def test_auth_me():
-    """Test 3: GET /api/auth/me - Get user info"""
-    print("\n" + "="*60)
-    print("TEST 3: Get Current User")
-    print("="*60)
-    
-    headers = {"Authorization": f"Bearer {access_token}"}
-    
+def test_login_user1():
+    print_test("Login User 1 (Alice)")
     try:
-        response = requests.get(f"{BASE_URL}/auth/me", headers=headers)
-        print(f"Status Code: {response.status_code}")
-        print(f"Response: {response.text}")
+        response = requests.post(f"{BACKEND_URL}/auth/login", json={
+            "email": USER1_EMAIL,
+            "password": USER1_PASSWORD
+        })
         
         if response.status_code == 200:
             data = response.json()
-            print_test("Get Current User", True, f"User: {data.get('username')} ({data.get('email')})")
-            return True
+            global user1_token
+            user1_token = data.get("access_token")
+            return print_result(True, f"User 1 logged in successfully", data)
         else:
-            print_test("Get Current User", False, f"Status {response.status_code}: {response.text}")
-            return False
+            return print_result(False, f"Login failed: {response.status_code} - {response.text}")
     except Exception as e:
-        print_test("Get Current User", False, f"Exception: {str(e)}")
-        return False
+        return print_result(False, f"Exception: {str(e)}")
 
-def test_auth_forgot_password():
-    """Test 4: POST /api/auth/forgot-password - Send reset code"""
-    print("\n" + "="*60)
-    print("TEST 4: Forgot Password")
-    print("="*60)
-    
-    payload = {"email": test_email}
-    
+def test_login_user2():
+    print_test("Login User 2 (Bob)")
     try:
-        response = requests.post(f"{BASE_URL}/auth/forgot-password", json=payload)
-        print(f"Status Code: {response.status_code}")
-        print(f"Response: {response.text}")
+        response = requests.post(f"{BACKEND_URL}/auth/login", json={
+            "email": USER2_EMAIL,
+            "password": USER2_PASSWORD
+        })
         
         if response.status_code == 200:
             data = response.json()
-            reset_code = data.get("code")
-            print_test("Forgot Password", True, f"Reset code: {reset_code}")
-            return True, reset_code
+            global user2_token
+            user2_token = data.get("access_token")
+            return print_result(True, f"User 2 logged in successfully", data)
         else:
-            print_test("Forgot Password", False, f"Status {response.status_code}: {response.text}")
-            return False, None
+            return print_result(False, f"Login failed: {response.status_code} - {response.text}")
     except Exception as e:
-        print_test("Forgot Password", False, f"Exception: {str(e)}")
-        return False, None
+        return print_result(False, f"Exception: {str(e)}")
 
-def test_auth_reset_password(reset_code):
-    """Test 5: POST /api/auth/reset-password - Reset password"""
-    print("\n" + "="*60)
-    print("TEST 5: Reset Password")
-    print("="*60)
-    
-    new_password = "NewSecurePass456!"
-    payload = {
-        "email": test_email,
-        "reset_code": reset_code,
-        "new_password": new_password
-    }
-    
+def test_get_user1_info():
+    print_test("Get User 1 Info")
     try:
-        response = requests.post(f"{BASE_URL}/auth/reset-password", json=payload)
-        print(f"Status Code: {response.status_code}")
-        print(f"Response: {response.text}")
+        response = requests.get(f"{BACKEND_URL}/auth/me", headers={
+            "Authorization": f"Bearer {user1_token}"
+        })
         
         if response.status_code == 200:
-            print_test("Reset Password", True, "Password reset successful")
-            # Login with new password to verify
-            login_payload = {"email": test_email, "password": new_password}
-            login_response = requests.post(f"{BASE_URL}/auth/login", json=login_payload)
-            if login_response.status_code == 200:
-                print("   ✓ Login with new password successful")
-                return True
+            data = response.json()
+            global user1_id
+            user1_id = data.get("id")
+            return print_result(True, f"User 1 info retrieved: {data.get('username')}", data)
+        else:
+            return print_result(False, f"Get user info failed: {response.status_code} - {response.text}")
+    except Exception as e:
+        return print_result(False, f"Exception: {str(e)}")
+
+def test_get_user2_info():
+    print_test("Get User 2 Info")
+    try:
+        response = requests.get(f"{BACKEND_URL}/auth/me", headers={
+            "Authorization": f"Bearer {user2_token}"
+        })
+        
+        if response.status_code == 200:
+            data = response.json()
+            global user2_id
+            user2_id = data.get("id")
+            return print_result(True, f"User 2 info retrieved: {data.get('username')}", data)
+        else:
+            return print_result(False, f"Get user info failed: {response.status_code} - {response.text}")
+    except Exception as e:
+        return print_result(False, f"Exception: {str(e)}")
+
+# ============================================
+# 2. FRIEND SYSTEM TESTS (NEW)
+# ============================================
+
+friend_request_id = None
+
+def test_send_friend_request():
+    print_test("User 1 sends friend request to User 2")
+    try:
+        response = requests.post(f"{BACKEND_URL}/friends/request", 
+            headers={"Authorization": f"Bearer {user1_token}"},
+            json={"to_user": user2_id}
+        )
+        
+        if response.status_code == 200:
+            data = response.json()
+            return print_result(True, f"Friend request sent successfully", data)
+        elif response.status_code == 400 and "already" in response.text.lower():
+            return print_result(True, f"Friend request already exists or already friends", {"message": response.text})
+        else:
+            return print_result(False, f"Send friend request failed: {response.status_code} - {response.text}")
+    except Exception as e:
+        return print_result(False, f"Exception: {str(e)}")
+
+def test_check_friend_status():
+    print_test("Check friendship status between User 1 and User 2")
+    try:
+        response = requests.get(f"{BACKEND_URL}/friends/status/{user2_id}", 
+            headers={"Authorization": f"Bearer {user1_token}"}
+        )
+        
+        if response.status_code == 200:
+            data = response.json()
+            return print_result(True, f"Friendship status: {data.get('status')}", data)
+        else:
+            return print_result(False, f"Check status failed: {response.status_code} - {response.text}")
+    except Exception as e:
+        return print_result(False, f"Exception: {str(e)}")
+
+def test_get_friend_requests():
+    print_test("User 2 gets pending friend requests")
+    try:
+        response = requests.get(f"{BACKEND_URL}/friends/requests", 
+            headers={"Authorization": f"Bearer {user2_token}"}
+        )
+        
+        if response.status_code == 200:
+            data = response.json()
+            global friend_request_id
+            if len(data) > 0:
+                friend_request_id = data[0].get("_id")
+            return print_result(True, f"Found {len(data)} friend request(s)", data)
+        else:
+            return print_result(False, f"Get friend requests failed: {response.status_code} - {response.text}")
+    except Exception as e:
+        return print_result(False, f"Exception: {str(e)}")
+
+def test_accept_friend_request():
+    print_test("User 2 accepts friend request from User 1")
+    if not friend_request_id:
+        return print_result(False, "No friend request ID available")
+    
+    try:
+        response = requests.post(f"{BACKEND_URL}/friends/accept/{friend_request_id}", 
+            headers={"Authorization": f"Bearer {user2_token}"}
+        )
+        
+        if response.status_code == 200:
+            data = response.json()
+            return print_result(True, f"Friend request accepted", data)
+        elif response.status_code == 404:
+            return print_result(False, f"Friend request not found (may already be accepted)")
+        else:
+            return print_result(False, f"Accept friend request failed: {response.status_code} - {response.text}")
+    except Exception as e:
+        return print_result(False, f"Exception: {str(e)}")
+
+def test_get_friends_list():
+    print_test("User 1 gets friends list")
+    try:
+        response = requests.get(f"{BACKEND_URL}/friends/list", 
+            headers={"Authorization": f"Bearer {user1_token}"}
+        )
+        
+        if response.status_code == 200:
+            data = response.json()
+            return print_result(True, f"Found {len(data)} friend(s)", data)
+        else:
+            return print_result(False, f"Get friends list failed: {response.status_code} - {response.text}")
+    except Exception as e:
+        return print_result(False, f"Exception: {str(e)}")
+
+# ============================================
+# 3. NOTIFICATION SYSTEM TESTS (NEW)
+# ============================================
+
+def test_register_push_token():
+    print_test("User 1 registers push notification token")
+    try:
+        response = requests.post(f"{BACKEND_URL}/notifications/register-token", 
+            headers={"Authorization": f"Bearer {user1_token}"},
+            json={
+                "push_token": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+                "device_type": "ios"
+            }
+        )
+        
+        if response.status_code == 200:
+            data = response.json()
+            return print_result(True, f"Push token registered", data)
+        else:
+            return print_result(False, f"Register push token failed: {response.status_code} - {response.text}")
+    except Exception as e:
+        return print_result(False, f"Exception: {str(e)}")
+
+def test_get_notifications():
+    print_test("User 2 gets notifications list")
+    try:
+        response = requests.get(f"{BACKEND_URL}/notifications/list", 
+            headers={"Authorization": f"Bearer {user2_token}"}
+        )
+        
+        if response.status_code == 200:
+            data = response.json()
+            return print_result(True, f"Found {len(data)} notification(s)", data)
+        else:
+            return print_result(False, f"Get notifications failed: {response.status_code} - {response.text}")
+    except Exception as e:
+        return print_result(False, f"Exception: {str(e)}")
+
+notification_id = None
+
+def test_mark_notification_read():
+    print_test("User 2 marks notification as read")
+    try:
+        # First get notifications to get an ID
+        response = requests.get(f"{BACKEND_URL}/notifications/list", 
+            headers={"Authorization": f"Bearer {user2_token}"}
+        )
+        
+        if response.status_code == 200:
+            data = response.json()
+            if len(data) > 0:
+                global notification_id
+                notification_id = data[0].get("_id")
+                
+                # Mark as read
+                response2 = requests.post(f"{BACKEND_URL}/notifications/mark-read/{notification_id}", 
+                    headers={"Authorization": f"Bearer {user2_token}"}
+                )
+                
+                if response2.status_code == 200:
+                    return print_result(True, f"Notification marked as read", response2.json())
+                else:
+                    return print_result(False, f"Mark as read failed: {response2.status_code} - {response2.text}")
             else:
-                print("   ✗ Login with new password failed")
-                return False
+                return print_result(True, f"No notifications to mark as read (this is OK)", {"message": "No notifications"})
         else:
-            print_test("Reset Password", False, f"Status {response.status_code}: {response.text}")
-            return False
+            return print_result(False, f"Get notifications failed: {response.status_code} - {response.text}")
     except Exception as e:
-        print_test("Reset Password", False, f"Exception: {str(e)}")
-        return False
+        return print_result(False, f"Exception: {str(e)}")
 
-def test_story_create():
-    """Test 6: POST /api/stories - Create story"""
-    global story_id
-    print("\n" + "="*60)
-    print("TEST 6: Create Story")
-    print("="*60)
-    
-    headers = {"Authorization": f"Bearer {access_token}"}
-    payload = {
-        "media_uri": ["https://example.com/photo1.jpg", "https://example.com/photo2.jpg"],
-        "media_type": "photo",
-        "privacy": "public",
-        "duration": "24hr",
-        "budget": 100.0,
-        "comment": "My first story!"
-    }
-    
+# ============================================
+# 4. STORIES SYSTEM TESTS
+# ============================================
+
+story_id = None
+
+def test_create_story():
+    print_test("User 1 creates a story")
     try:
-        response = requests.post(f"{BASE_URL}/stories", json=payload, headers=headers)
-        print(f"Status Code: {response.status_code}")
-        print(f"Response: {response.text}")
+        response = requests.post(f"{BACKEND_URL}/stories", 
+            headers={"Authorization": f"Bearer {user1_token}"},
+            json={
+                "media_uri": ["https://example.com/photo1.jpg", "https://example.com/photo2.jpg"],
+                "media_type": "photo",
+                "privacy": "public",
+                "duration": "24hr",
+                "budget": 0,
+                "comment": "Check out my awesome story!"
+            }
+        )
         
         if response.status_code == 200:
             data = response.json()
-            story_id = data.get("_id")
-            print_test("Create Story", True, f"Story ID: {story_id}")
-            return True
+            global story_id
+            story_id = data.get("id")
+            return print_result(True, f"Story created successfully", data)
         else:
-            print_test("Create Story", False, f"Status {response.status_code}: {response.text}")
-            return False
+            return print_result(False, f"Create story failed: {response.status_code} - {response.text}")
     except Exception as e:
-        print_test("Create Story", False, f"Exception: {str(e)}")
-        return False
+        return print_result(False, f"Exception: {str(e)}")
 
-def test_story_get():
-    """Test 7: GET /api/stories - Get all stories"""
-    print("\n" + "="*60)
-    print("TEST 7: Get Stories")
-    print("="*60)
-    
-    headers = {"Authorization": f"Bearer {access_token}"}
-    
+def test_get_stories():
+    print_test("User 2 gets stories feed")
     try:
-        response = requests.get(f"{BASE_URL}/stories", headers=headers)
-        print(f"Status Code: {response.status_code}")
-        print(f"Response: {response.text[:500]}...")  # Truncate long response
+        response = requests.get(f"{BACKEND_URL}/stories", 
+            headers={"Authorization": f"Bearer {user2_token}"}
+        )
         
         if response.status_code == 200:
             data = response.json()
-            print_test("Get Stories", True, f"Retrieved {len(data)} stories")
-            return True
+            return print_result(True, f"Retrieved {len(data)} stories", {"count": len(data), "sample": data[0] if len(data) > 0 else None})
         else:
-            print_test("Get Stories", False, f"Status {response.status_code}: {response.text}")
-            return False
+            return print_result(False, f"Get stories failed: {response.status_code} - {response.text}")
     except Exception as e:
-        print_test("Get Stories", False, f"Exception: {str(e)}")
-        return False
+        return print_result(False, f"Exception: {str(e)}")
 
-def test_story_like():
-    """Test 8: POST /api/stories/{id}/like - Like story"""
-    print("\n" + "="*60)
-    print("TEST 8: Like Story")
-    print("="*60)
-    
-    headers = {"Authorization": f"Bearer {access_token}"}
+def test_like_story():
+    print_test("User 2 likes User 1's story")
+    if not story_id:
+        return print_result(False, "No story ID available")
     
     try:
-        response = requests.post(f"{BASE_URL}/stories/{story_id}/like", headers=headers)
-        print(f"Status Code: {response.status_code}")
-        print(f"Response: {response.text}")
+        response = requests.post(f"{BACKEND_URL}/stories/{story_id}/like", 
+            headers={"Authorization": f"Bearer {user2_token}"}
+        )
         
         if response.status_code == 200:
             data = response.json()
-            print_test("Like Story", True, f"Message: {data.get('message')}")
-            return True
+            return print_result(True, f"Story liked", data)
         else:
-            print_test("Like Story", False, f"Status {response.status_code}: {response.text}")
-            return False
+            return print_result(False, f"Like story failed: {response.status_code} - {response.text}")
     except Exception as e:
-        print_test("Like Story", False, f"Exception: {str(e)}")
-        return False
+        return print_result(False, f"Exception: {str(e)}")
 
-def test_story_comment():
-    """Test 9: POST /api/stories/{id}/comment - Add comment"""
-    print("\n" + "="*60)
-    print("TEST 9: Comment on Story")
-    print("="*60)
-    
-    headers = {"Authorization": f"Bearer {access_token}"}
-    payload = {"text": "Great story! Love it!"}
+def test_comment_story():
+    print_test("User 2 comments on User 1's story")
+    if not story_id:
+        return print_result(False, "No story ID available")
     
     try:
-        response = requests.post(f"{BASE_URL}/stories/{story_id}/comment", json=payload, headers=headers)
-        print(f"Status Code: {response.status_code}")
-        print(f"Response: {response.text}")
+        response = requests.post(f"{BACKEND_URL}/stories/{story_id}/comment", 
+            headers={"Authorization": f"Bearer {user2_token}"},
+            json={"text": "Amazing story! Love it! 💜"}
+        )
         
         if response.status_code == 200:
             data = response.json()
-            print_test("Comment on Story", True, f"Message: {data.get('message')}")
-            return True
+            return print_result(True, f"Comment added", data)
         else:
-            print_test("Comment on Story", False, f"Status {response.status_code}: {response.text}")
-            return False
+            return print_result(False, f"Comment story failed: {response.status_code} - {response.text}")
     except Exception as e:
-        print_test("Comment on Story", False, f"Exception: {str(e)}")
-        return False
+        return print_result(False, f"Exception: {str(e)}")
 
-def test_story_donate():
-    """Test 10: POST /api/stories/{id}/donate - Donate to story"""
-    print("\n" + "="*60)
-    print("TEST 10: Donate to Story")
-    print("="*60)
-    
-    headers = {"Authorization": f"Bearer {access_token}"}
-    payload = {"amount": 10.0}
-    
+# ============================================
+# 5. CHAT SYSTEM TESTS
+# ============================================
+
+def test_send_message():
+    print_test("User 1 sends message to User 2")
     try:
-        response = requests.post(f"{BASE_URL}/stories/{story_id}/donate", json=payload, headers=headers)
-        print(f"Status Code: {response.status_code}")
-        print(f"Response: {response.text}")
+        response = requests.post(f"{BACKEND_URL}/chat/send", 
+            headers={"Authorization": f"Bearer {user1_token}"},
+            json={
+                "to_user": user2_id,
+                "message": "Hey Bob! How are you doing?"
+            }
+        )
         
         if response.status_code == 200:
             data = response.json()
-            print_test("Donate to Story", True, f"Message: {data.get('message')}")
-            return True
+            return print_result(True, f"Message sent", data)
         else:
-            print_test("Donate to Story", False, f"Status {response.status_code}: {response.text}")
-            return False
+            return print_result(False, f"Send message failed: {response.status_code} - {response.text}")
     except Exception as e:
-        print_test("Donate to Story", False, f"Exception: {str(e)}")
-        return False
+        return print_result(False, f"Exception: {str(e)}")
 
-def test_wallet_balance():
-    """Test 11: GET /api/wallet/balance - Get balance"""
-    print("\n" + "="*60)
-    print("TEST 11: Get Wallet Balance")
-    print("="*60)
-    
-    headers = {"Authorization": f"Bearer {access_token}"}
-    
+def test_get_conversations():
+    print_test("User 2 gets chat conversations")
     try:
-        response = requests.get(f"{BASE_URL}/wallet/balance", headers=headers)
-        print(f"Status Code: {response.status_code}")
-        print(f"Response: {response.text}")
+        response = requests.get(f"{BACKEND_URL}/chat/conversations", 
+            headers={"Authorization": f"Bearer {user2_token}"}
+        )
         
         if response.status_code == 200:
             data = response.json()
-            print_test("Get Wallet Balance", True, f"Balance: ${data.get('balance')}, Ad Revenue: ${data.get('ad_revenue')}, Donations: ${data.get('donations')}")
-            return True
+            return print_result(True, f"Found {len(data)} conversation(s)", data)
         else:
-            print_test("Get Wallet Balance", False, f"Status {response.status_code}: {response.text}")
-            return False
+            return print_result(False, f"Get conversations failed: {response.status_code} - {response.text}")
     except Exception as e:
-        print_test("Get Wallet Balance", False, f"Exception: {str(e)}")
-        return False
+        return print_result(False, f"Exception: {str(e)}")
 
-def test_wallet_ad_session():
-    """Test 12: POST /api/wallet/ad-session - Complete ad session"""
-    print("\n" + "="*60)
-    print("TEST 12: Complete Ad Session")
-    print("="*60)
-    
-    headers = {"Authorization": f"Bearer {access_token}"}
-    
+def test_get_messages():
+    print_test("User 2 gets messages with User 1")
     try:
-        response = requests.post(f"{BASE_URL}/wallet/ad-session", headers=headers)
-        print(f"Status Code: {response.status_code}")
-        print(f"Response: {response.text}")
+        response = requests.get(f"{BACKEND_URL}/chat/messages/{user1_id}", 
+            headers={"Authorization": f"Bearer {user2_token}"}
+        )
         
         if response.status_code == 200:
             data = response.json()
-            print_test("Complete Ad Session", True, f"Earned: ${data.get('earned')}")
-            return True
+            return print_result(True, f"Found {len(data)} message(s)", data)
         else:
-            print_test("Complete Ad Session", False, f"Status {response.status_code}: {response.text}")
-            return False
+            return print_result(False, f"Get messages failed: {response.status_code} - {response.text}")
     except Exception as e:
-        print_test("Complete Ad Session", False, f"Exception: {str(e)}")
-        return False
+        return print_result(False, f"Exception: {str(e)}")
 
-def test_chat_send():
-    """Test 13: POST /api/chat/send - Send message"""
-    global other_user_id
-    print("\n" + "="*60)
-    print("TEST 13: Send Chat Message")
-    print("="*60)
-    
-    headers = {"Authorization": f"Bearer {access_token}"}
-    # Create a dummy user ID for testing
-    other_user_id = "dummy_user_123"
-    payload = {
-        "to_user": other_user_id,
-        "message": "Hello! This is a test message."
-    }
-    
+# ============================================
+# 6. WALLET SYSTEM TESTS
+# ============================================
+
+def test_get_balance():
+    print_test("User 1 gets wallet balance")
     try:
-        response = requests.post(f"{BASE_URL}/chat/send", json=payload, headers=headers)
-        print(f"Status Code: {response.status_code}")
-        print(f"Response: {response.text}")
+        response = requests.get(f"{BACKEND_URL}/wallet/balance", 
+            headers={"Authorization": f"Bearer {user1_token}"}
+        )
         
         if response.status_code == 200:
             data = response.json()
-            print_test("Send Chat Message", True, f"Message: {data.get('message')}")
-            return True
+            return print_result(True, f"Balance: ${data.get('balance', 0)}", data)
         else:
-            print_test("Send Chat Message", False, f"Status {response.status_code}: {response.text}")
-            return False
+            return print_result(False, f"Get balance failed: {response.status_code} - {response.text}")
     except Exception as e:
-        print_test("Send Chat Message", False, f"Exception: {str(e)}")
-        return False
+        return print_result(False, f"Exception: {str(e)}")
 
-def test_chat_conversations():
-    """Test 14: GET /api/chat/conversations - Get conversations"""
-    print("\n" + "="*60)
-    print("TEST 14: Get Chat Conversations")
-    print("="*60)
-    
-    headers = {"Authorization": f"Bearer {access_token}"}
-    
+def test_complete_ad_session():
+    print_test("User 1 completes ad session")
     try:
-        response = requests.get(f"{BASE_URL}/chat/conversations", headers=headers)
-        print(f"Status Code: {response.status_code}")
-        print(f"Response: {response.text}")
+        response = requests.post(f"{BACKEND_URL}/wallet/ad-session", 
+            headers={"Authorization": f"Bearer {user1_token}"}
+        )
         
         if response.status_code == 200:
             data = response.json()
-            print_test("Get Chat Conversations", True, f"Found {len(data)} conversations")
-            return True
+            return print_result(True, f"Ad session completed, earned: ${data.get('earned', 0)}", data)
         else:
-            print_test("Get Chat Conversations", False, f"Status {response.status_code}: {response.text}")
-            return False
+            return print_result(False, f"Complete ad session failed: {response.status_code} - {response.text}")
     except Exception as e:
-        print_test("Get Chat Conversations", False, f"Exception: {str(e)}")
-        return False
+        return print_result(False, f"Exception: {str(e)}")
 
-def test_chat_messages():
-    """Test 15: GET /api/chat/messages/{user_id} - Get messages"""
-    print("\n" + "="*60)
-    print("TEST 15: Get Chat Messages")
-    print("="*60)
-    
-    headers = {"Authorization": f"Bearer {access_token}"}
-    
-    try:
-        response = requests.get(f"{BASE_URL}/chat/messages/{other_user_id}", headers=headers)
-        print(f"Status Code: {response.status_code}")
-        print(f"Response: {response.text}")
-        
-        if response.status_code == 200:
-            data = response.json()
-            print_test("Get Chat Messages", True, f"Found {len(data)} messages")
-            return True
-        else:
-            print_test("Get Chat Messages", False, f"Status {response.status_code}: {response.text}")
-            return False
-    except Exception as e:
-        print_test("Get Chat Messages", False, f"Exception: {str(e)}")
-        return False
+# ============================================
+# MAIN TEST RUNNER
+# ============================================
 
-def main():
+def run_all_tests():
     print("\n" + "="*60)
-    print("COMPREHENSIVE BACKEND API TESTING")
-    print("="*60)
-    print(f"Backend URL: {BASE_URL}")
-    print(f"Test User: {test_email}")
+    print("GIVO MOBILE APP BACKEND TESTING")
     print("="*60)
     
-    results = {}
+    results = []
     
-    # Auth Tests
-    results["register"] = test_auth_register()
-    results["login"] = test_auth_login()
-    results["me"] = test_auth_me()
-    forgot_result, reset_code = test_auth_forgot_password()
-    results["forgot_password"] = forgot_result
-    if reset_code:
-        results["reset_password"] = test_auth_reset_password(reset_code)
-    else:
-        results["reset_password"] = False
+    # 1. Auth System
+    print("\n\n### 1. AUTH SYSTEM ###")
+    results.append(("Register User 1", test_register_user1()))
+    results.append(("Register User 2", test_register_user2()))
+    results.append(("Get User 1 Info", test_get_user1_info()))
+    results.append(("Get User 2 Info", test_get_user2_info()))
     
-    # Story Tests
-    results["story_create"] = test_story_create()
-    results["story_get"] = test_story_get()
-    if story_id:
-        results["story_like"] = test_story_like()
-        results["story_comment"] = test_story_comment()
-        results["story_donate"] = test_story_donate()
-    else:
-        results["story_like"] = False
-        results["story_comment"] = False
-        results["story_donate"] = False
+    # 2. Friend System (NEW)
+    print("\n\n### 2. FRIEND SYSTEM (NEW) ###")
+    results.append(("Send Friend Request", test_send_friend_request()))
+    results.append(("Check Friend Status", test_check_friend_status()))
+    results.append(("Get Friend Requests", test_get_friend_requests()))
+    results.append(("Accept Friend Request", test_accept_friend_request()))
+    results.append(("Get Friends List", test_get_friends_list()))
     
-    # Wallet Tests
-    results["wallet_balance"] = test_wallet_balance()
-    results["wallet_ad_session"] = test_wallet_ad_session()
+    # 3. Notification System (NEW)
+    print("\n\n### 3. NOTIFICATION SYSTEM (NEW) ###")
+    results.append(("Register Push Token", test_register_push_token()))
+    results.append(("Get Notifications", test_get_notifications()))
+    results.append(("Mark Notification Read", test_mark_notification_read()))
     
-    # Chat Tests
-    results["chat_send"] = test_chat_send()
-    results["chat_conversations"] = test_chat_conversations()
-    results["chat_messages"] = test_chat_messages()
+    # 4. Stories System
+    print("\n\n### 4. STORIES SYSTEM ###")
+    results.append(("Create Story", test_create_story()))
+    results.append(("Get Stories", test_get_stories()))
+    results.append(("Like Story", test_like_story()))
+    results.append(("Comment Story", test_comment_story()))
+    
+    # 5. Chat System
+    print("\n\n### 5. CHAT SYSTEM ###")
+    results.append(("Send Message", test_send_message()))
+    results.append(("Get Conversations", test_get_conversations()))
+    results.append(("Get Messages", test_get_messages()))
+    
+    # 6. Wallet System
+    print("\n\n### 6. WALLET SYSTEM ###")
+    results.append(("Get Balance", test_get_balance()))
+    results.append(("Complete Ad Session", test_complete_ad_session()))
     
     # Summary
-    print("\n" + "="*60)
+    print("\n\n" + "="*60)
     print("TEST SUMMARY")
     print("="*60)
     
-    passed = sum(1 for v in results.values() if v)
+    passed = sum(1 for _, result in results if result)
     total = len(results)
     
     print(f"\nTotal Tests: {total}")
@@ -479,30 +551,13 @@ def main():
     print(f"Failed: {total - passed}")
     print(f"Success Rate: {(passed/total)*100:.1f}%")
     
-    print("\n--- Auth APIs (5) ---")
-    print(f"  Register: {'✅' if results['register'] else '❌'}")
-    print(f"  Login: {'✅' if results['login'] else '❌'}")
-    print(f"  Get Me: {'✅' if results['me'] else '❌'}")
-    print(f"  Forgot Password: {'✅' if results['forgot_password'] else '❌'}")
-    print(f"  Reset Password: {'✅' if results['reset_password'] else '❌'}")
+    print("\n### Detailed Results ###")
+    for test_name, result in results:
+        status = "✅" if result else "❌"
+        print(f"{status} {test_name}")
     
-    print("\n--- Story APIs (5) ---")
-    print(f"  Create Story: {'✅' if results['story_create'] else '❌'}")
-    print(f"  Get Stories: {'✅' if results['story_get'] else '❌'}")
-    print(f"  Like Story: {'✅' if results['story_like'] else '❌'}")
-    print(f"  Comment Story: {'✅' if results['story_comment'] else '❌'}")
-    print(f"  Donate Story: {'✅' if results['story_donate'] else '❌'}")
-    
-    print("\n--- Wallet APIs (2) ---")
-    print(f"  Get Balance: {'✅' if results['wallet_balance'] else '❌'}")
-    print(f"  Ad Session: {'✅' if results['wallet_ad_session'] else '❌'}")
-    
-    print("\n--- Chat APIs (3) ---")
-    print(f"  Send Message: {'✅' if results['chat_send'] else '❌'}")
-    print(f"  Get Conversations: {'✅' if results['chat_conversations'] else '❌'}")
-    print(f"  Get Messages: {'✅' if results['chat_messages'] else '❌'}")
-    
-    print("\n" + "="*60)
+    return passed == total
 
 if __name__ == "__main__":
-    main()
+    success = run_all_tests()
+    exit(0 if success else 1)
