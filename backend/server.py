@@ -550,6 +550,171 @@ async def send_friend_request(request_data: dict, authorization: str = Header(No
     
     # Check if there's a reverse request (they sent you a request)
     reverse_request = await db.friend_requests.find_one({
+
+
+# ============================================
+# FAVORITE ENDPOINTS
+# ============================================
+
+@api_router.post("/favorites/{story_id}")
+async def toggle_favorite(story_id: str, authorization: str = Header(None)):
+    """Toggle favorite on a story"""
+    current_user = await get_current_user(authorization, db)
+    user_id = str(current_user.id)
+    
+    # Check if already favorited
+    existing = await db.favorites.find_one({
+        "user_id": user_id,
+        "story_id": story_id
+    })
+    
+    if existing:
+        # Remove favorite
+        await db.favorites.delete_one({"_id": existing["_id"]})
+        return {"message": "Removed from favorites", "favorited": False}
+    else:
+        # Add favorite
+        favorite = {
+            "user_id": user_id,
+            "story_id": story_id,
+            "created_at": datetime.utcnow()
+        }
+        await db.favorites.insert_one(favorite)
+        return {"message": "Added to favorites", "favorited": True}
+
+@api_router.get("/favorites")
+async def get_favorites(authorization: str = Header(None)):
+    """Get user's favorited stories"""
+    current_user = await get_current_user(authorization, db)
+    
+    favorites = await db.favorites.find({
+        "user_id": str(current_user.id)
+    }).to_list(1000)
+    
+    # Get full story details
+    story_ids = [ObjectId(f["story_id"]) for f in favorites]
+    stories = await db.stories.find({
+        "_id": {"$in": story_ids}
+    }).to_list(1000)
+    
+    for story in stories:
+        story['_id'] = str(story['_id'])
+        if not isinstance(story.get('media_uri'), list):
+            story['media_uri'] = [story['media_uri']] if story.get('media_uri') else []
+    
+    return [Story(**story) for story in stories]
+
+@api_router.get("/favorites/check/{story_id}")
+async def check_favorite(story_id: str, authorization: str = Header(None)):
+    """Check if story is favorited"""
+    current_user = await get_current_user(authorization, db)
+    
+    favorite = await db.favorites.find_one({
+        "user_id": str(current_user.id),
+        "story_id": story_id
+    })
+    
+    return {"favorited": favorite is not None}
+
+# ============================================
+# USER PROFILE ENDPOINTS
+# ============================================
+
+@api_router.put("/user/profile")
+async def update_profile(profile_data: dict, authorization: str = Header(None)):
+    """Update user profile (username, bio, profile picture)"""
+    current_user = await get_current_user(authorization, db)
+    
+    update_fields = {}
+    if "username" in profile_data:
+        # Check if username is taken
+        existing = await db.users.find_one({
+            "username": profile_data["username"],
+            "_id": {"$ne": current_user.id}
+        })
+        if existing:
+            raise HTTPException(status_code=400, detail="Username already taken")
+        update_fields["username"] = profile_data["username"]
+    
+    if "bio" in profile_data:
+        update_fields["bio"] = profile_data["bio"]
+    
+    if "profile_picture" in profile_data:
+        update_fields["profile_picture"] = profile_data["profile_picture"]
+    
+    if "full_name" in profile_data:
+        update_fields["full_name"] = profile_data["full_name"]
+    
+    if update_fields:
+        await db.users.update_one(
+            {"_id": current_user.id},
+            {"$set": update_fields}
+        )
+    
+    return {"message": "Profile updated successfully"}
+
+@api_router.post("/user/change-password")
+async def change_password(password_data: dict, authorization: str = Header(None)):
+    """Change user password"""
+    current_user = await get_current_user(authorization, db)
+    
+    old_password = password_data.get("old_password")
+    new_password = password_data.get("new_password")
+    
+    # Verify old password
+    user = await db.users.find_one({"_id": current_user.id})
+    if not verify_password(old_password, user["hashed_password"]):
+        raise HTTPException(status_code=400, detail="Old password is incorrect")
+    
+    # Update password
+    hashed_password = get_password_hash(new_password)
+    await db.users.update_one(
+        {"_id": current_user.id},
+        {"$set": {"hashed_password": hashed_password}}
+    )
+    
+    return {"message": "Password changed successfully"}
+
+@api_router.get("/user/stats")
+async def get_user_stats(authorization: str = Header(None)):
+    """Get user statistics (stories, friends, likes)"""
+    current_user = await get_current_user(authorization, db)
+    user_id = str(current_user.id)
+    
+    # Count stories
+    story_count = await db.stories.count_documents({"user_id": user_id})
+    
+    # Count friends
+    friend_count = await db.friendships.count_documents({
+        "$or": [{"user1": user_id}, {"user2": user_id}]
+    })
+    
+    # Count total likes received
+    stories = await db.stories.find({"user_id": user_id}).to_list(1000)
+    total_likes = sum(len(story.get("likes", [])) for story in stories)
+    
+    return {
+        "story_count": story_count,
+        "friend_count": friend_count,
+        "total_likes": total_likes
+    }
+
+@api_router.get("/user/my-stories")
+async def get_my_stories(authorization: str = Header(None)):
+    """Get current user's all stories"""
+    current_user = await get_current_user(authorization, db)
+    
+    stories = await db.stories.find({
+        "user_id": str(current_user.id)
+    }).sort("created_at", -1).to_list(1000)
+    
+    for story in stories:
+        story['_id'] = str(story['_id'])
+        if not isinstance(story.get('media_uri'), list):
+            story['media_uri'] = [story['media_uri']] if story.get('media_uri') else []
+    
+    return [Story(**story) for story in stories]
+
         "from_user": to_user_id,
         "to_user": str(current_user.id),
         "status": "pending"
